@@ -1,0 +1,56 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model HistoryLog {
+  id                String   @id @default(uuid()) @map("id")
+  user_id           String?  @db.Uuid
+  created_at        DateTime @default(now())
+  stage             String?
+  vpd               Float?   @map("vpd")
+  dry_back          Float?   @map("dry_back")
+  input_ec          Float?
+  input_ph          Float?
+  runoff_ec         Float?   @map("runoff_ec")
+  notes             String?  @map("notes")
+  feeding_recipe_id String?  @db.Uuid
+
+  @@map("history_logs")
+}
+
+model BuddyMessage {
+  id        String   @id @default(cuid())
+  role      String
+  content   String
+  createdAt DateTime @default(now())
+
+  @@map("buddy_messages")
+}
+
+model UserProfile {
+  id                   String   @id @default(uuid())
+  user_id              String   @unique @db.Uuid
+  experienceLevel      String   @default("Beginner") // Beginner, Intermediate, Commercial
+  
+  // Hardware Capabilities (Controls what UI elements render)
+  hasEcmeter           Boolean  @default(false)
+  hasScales            Boolean  @default(false)
+  hasClimateHub        Boolean  @default(false)
+  
+  // Integration Credentials (Encrypted or token references)
+  controllerBrand      String?  // "Vivosun", "TrollMaster", "Niwa", "Custom-API"
+  controllerToken      String?  @db.Text
+  controllerUsername   String?  
+  controllerPassword   String?  // In production, we encrypt this securely!
+
+  created_at           DateTime @default(now())
+  updated_at           DateTime @updatedAt
+
+  @@map("user_profiles")
+}
