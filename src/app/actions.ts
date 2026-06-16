@@ -76,61 +76,45 @@ export async function addDryBackLog(data: {
 /**
  * PULLS LOGGED PROFILE TO FILTER UI ELEMENTS
  */
+// Inside getUserProfile: Ensure the engine is loading it cleanly
 export async function getUserProfile() {
   try {
     let profile = await db.userProfile.findFirst();
-    
-    if (!profile) {
-      profile = await db.userProfile.create({
-        data: {
-          id: "fd77b2f8-922c-4472-9392-694ccfbf27b9", // your active row user ID
-          user_tier: "FREE",
-          experienceLevel: "Beginner",
-          hasEcmeter: false,
-          hasScales: false,
-          hasClimateHub: false
-        }
-      });
-    }
-    
     return profile;
   } catch (error) {
-    console.error("Failed to query user profile from ledger database cluster:", error);
+    console.error("Failed to query profile:", error);
     return null;
   }
 }
 
-/**
- * COMMITS GROWER GEAR SELECTIONS TO SUPABASE
- */
 export async function updateUserProfile(data: {
   experienceLevel?: string;
   hasEcmeter?: boolean;
   hasScales?: boolean;
   hasClimateHub?: boolean;
+  activeFeedLine?: string;
 }) {
-  // 1. Get the current logged-in user profile dynamically
   const current = await db.userProfile.findFirst();
 
   if (current) {
-    // 2. If it exists, update their row with the toggled toggles from the UI
     return await db.userProfile.update({
       where: { id: current.id },
       data: {
         experienceLevel: data.experienceLevel,
         hasEcmeter: data.hasEcmeter,
         hasScales: data.hasScales,
-        hasClimateHub: data.hasClimateHub
-      }
+        hasClimateHub: data.hasClimateHub,
+        activeFeedLine: data.activeFeedLine
+      } as any 
     });
   } else {
-    // 3. If no profile exists yet, create one automatically
     return await db.userProfile.create({
       data: {
         experienceLevel: data.experienceLevel ?? "Beginner",
         hasEcmeter: data.hasEcmeter ?? false,
         hasScales: data.hasScales ?? false,
-        hasClimateHub: data.hasClimateHub ?? false
+        hasClimateHub: data.hasClimateHub ?? false,
+        activeFeedLine: data.activeFeedLine ?? "ff-trio"
       } as any
     });
   }

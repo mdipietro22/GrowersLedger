@@ -38,11 +38,8 @@ import {
 import { addDryBackLog, getDashboardData, getUserProfile } from "@/app/actions";
 import AIChatWidget from "@/components/AIChatWidget";
 
-const defaultSchedule = commercialFeedSchedules[0];
-
 export default function Page() {
   // --- 1. CONFIGURATION PROFILE STATE ---
-  // Tracks what equipment checkboxes the grower toggled in their configuration panel
   const [profile, setProfile] = useState({
     experienceLevel: "Beginner",
     hasEcmeter: true,
@@ -64,21 +61,25 @@ export default function Page() {
   const [leftoverGallons, setLeftoverGallons] = useState(11.5);
   const [currentEc, setCurrentEc] = useState(1.4);
   const [isSaving, setIsSaving] = useState(false);
-  const [activeSchedule, setActiveSchedule] = useState<FeedSchedule>(defaultSchedule);
+  
+  // 🌟 LOCAL DROPDOWN OVERRIDE STATE
+  const [activeLineId, setActiveLineId] = useState("ff-trio");
 
-  // --- 4. REAL-TIME DATA FETCH LOOP ---
+  // --- 4. DYNAMIC SCHEDULE SELECTOR ---
+  const activeSchedule = useMemo(() => {
+    return commercialFeedSchedules.find((s) => s.id === activeLineId) || commercialFeedSchedules[0];
+  }, [activeLineId]);
+
+  // --- 5. REAL-TIME DATA FETCH LOOP ---
   useEffect(() => {
     async function loadData() {
       try {
         setLoading(true);
-        
-        // Pull telemetry metrics history logs
         const data = await getDashboardData();
         setDbDryBackLogs(data.dryBackLogs || []);
         setDbEnvironmentReadings(data.environmentReadings || []);
         
-        // Pull the customized infrastructure choices the grower assigned
-        const activeProfile = await getUserProfile();
+        const activeProfile = await getUserProfile() as any;
         if (activeProfile) {
           setProfile({
             experienceLevel: activeProfile.experienceLevel || "Beginner",
@@ -88,7 +89,7 @@ export default function Page() {
           });
         }
       } catch (err) {
-        console.error("Error reading ledger cluster parameters:", err);
+        console.error("Error running dashboard sync updates:", err);
       } finally {
         setLoading(false);
       }
@@ -96,7 +97,7 @@ export default function Page() {
     loadData();
   }, []);
 
-  // --- 5. DATA PERSISTENCE HANDLER ---
+  // --- 6. DATA PERSISTENCE HANDLER ---
   async function handleSaveLog() {
     setIsSaving(true);
     try {
@@ -118,7 +119,7 @@ export default function Page() {
     }
   }
 
-  // --- 6. CROP-STEERING CALCULATIONS ---
+  // --- 7. CROP-STEERING CALCULATIONS ---
   const activeDryBack = useMemo(() => {
     return calculateDryBack({
       id: "active",
@@ -146,28 +147,6 @@ export default function Page() {
     weight: log.weight,
     runoff_ec: log.runoff_ec ?? 0
   }));
-
-  // --- 7. NUTRIENT INTERACTIONS ---
-  function applySchedule(schedule: FeedSchedule) {
-    setActiveSchedule(schedule);
-    setCurrentEc(schedule.targetEc);
-  }
-
-  function addCustomDose() {
-    setActiveSchedule((schedule) => ({
-      ...schedule,
-      doses: [...schedule.doses, { product: "Custom input", mlPerGallon: 1 }]
-    }));
-  }
-
-  function updateDose(index: number, patch: Partial<NutrientDose>) {
-    setActiveSchedule((schedule) => ({
-      ...schedule,
-      doses: schedule.doses.map((dose, doseIndex) =>
-        doseIndex === index ? { ...dose, ...patch } : dose
-      )
-    }));
-  }
 
   if (loading) {
     return (
@@ -253,6 +232,24 @@ export default function Page() {
           title="Reservoir Top-Off Matrix"
           subtitle="Dose only the missing water volume so the existing concentrate is preserved."
         >
+          {/* 🌟 NEW MANUAL DROPDOWN RIGHT IN THE MAIN PANEL */}
+          <div className="mb-4 p-3 rounded-md bg-stone-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <Sprout className="size-4 text-canopy" /> Select Nutrient Line:
+            </span>
+            <select
+              value={activeLineId}
+              onChange={(e) => setActiveLineId(e.target.value)}
+              className="text-xs font-semibold rounded-md border border-[#cad6cf] bg-white dark:bg-zinc-950 p-1.5 outline-none text-slate-800 dark:text-zinc-200 cursor-pointer focus:border-canopy"
+            >
+              {commercialFeedSchedules.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.brand} {s.stage ? `(${s.stage})` : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="grid gap-3 sm:grid-cols-3">
             <NumberField label="Reservoir size (gal)" value={reservoirGallons} onChange={setReservoirGallons} />
             <NumberField label="Leftover volume (gal)" value={leftoverGallons} onChange={setLeftoverGallons} />
@@ -274,31 +271,18 @@ export default function Page() {
           <div className="mt-4 space-y-3">
             {activeSchedule.doses.map((dose, index) => (
               <div key={`${dose.product}-${index}`} className="grid gap-3 sm:grid-cols-[1fr_140px_120px]">
-                <input
-                  aria-label="Nutrient product"
-                  className="rounded-md border border-[#cad6cf] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 px-3 py-2 text-sm outline-none focus:border-canopy transition-colors duration-200"
-                  value={dose.product}
-                  onChange={(event) => updateDose(index, { product: event.target.value })}
-                />
-                <NumberInput
-                  ariaLabel="Milliliters per gallon"
-                  value={dose.mlPerGallon}
-                  onChange={(value) => updateDose(index, { mlPerGallon: value })}
-                />
+                <div className="rounded-md border border-[#cad6cf] dark:border-zinc-800 bg-[#f8faf9] dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 px-3 py-2 text-sm">
+                  {dose.product}
+                </div>
+                <div className="rounded-md border border-[#cad6cf] dark:border-zinc-800 bg-[#f8faf9] dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 px-3 py-2 text-sm text-center">
+                  {dose.mlPerGallon} mL/gal
+                </div>
                 <div className="rounded-md bg-[#f4f1ea] dark:bg-zinc-950 border dark:border-zinc-800 px-3 py-2 text-sm font-semibold text-clay dark:text-orange-400 text-center sm:text-left">
                   {reservoirDelta.nutrientsToAdd[index]?.totalMl ?? 0} ml
                 </div>
               </div>
             ))}
           </div>
-          <button
-            type="button"
-            className="mt-4 inline-flex items-center gap-2 rounded-md bg-canopy px-3 py-2 text-sm font-semibold text-white hover:opacity-90 active:scale-95 transition-all"
-            onClick={addCustomDose}
-          >
-            <Plus aria-hidden="true" className="size-4" />
-            Add dose
-          </button>
         </SectionPanel>
       </div>
 

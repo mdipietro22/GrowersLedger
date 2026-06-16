@@ -17,7 +17,6 @@ export function AppShell({ children }: AppShellProps) {
 
   const navigation = [
     { name: "Dashboard", href: "/", icon: LayoutDashboard, color: "text-canopy dark:text-emerald-400" },
-    { name: "Feed Schedules", href: "/feed-lines", icon: FlaskConical, color: "text-indigo-500 dark:text-indigo-400" }, // Updated href from /feeds to /feed-lines
     { name: "Settings", href: "/settings", icon: Settings, color: "text-clay dark:text-orange-400" },
   ];
 

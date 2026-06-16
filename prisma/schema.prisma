@@ -46,6 +46,7 @@ model UserProfile {
   controllerToken    String?  @map("controller_token")
   controllerUsername String?  @map("controller_username")
   controllerPassword String?  @map("controller_password")
+  activeFeedLine     String   @default("ff-trio")  @map("active_feed_line")
 
   @@map("profiles")
 }

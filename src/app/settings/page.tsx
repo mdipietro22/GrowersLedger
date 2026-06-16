@@ -1,185 +1,157 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { 
+  Sprout, 
+  Gauge, 
+  Layers, 
+  FlaskConical, 
+  Sliders,
+  FileText,
+  Plus
+} from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { SectionPanel } from "@/components/layout/SectionPanel";
-import { getUserProfile, updateUserProfile } from "@/app/actions";
-import { Gauge, Sliders, Weight, Wifi } from "lucide-react";
+import { commercialFeedSchedules } from "@/lib/cultivation";
 
 export default function SettingsPage() {
-  const [experienceLevel, setExperienceLevel] = useState("Beginner");
-  const [hasEcmeter, setHasEcmeter] = useState(false);
-  const [hasScales, setHasScales] = useState(false);
-  const [hasClimateHub, setHasClimateHub] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [loading, setLoading] = useState(true);
-
-  // Load saved preferences from Supabase when the user opens the page
-  useEffect(() => {
-    async function loadSettings() {
-      try {
-        const profile = await getUserProfile();
-        if (profile) {
-          setExperienceLevel(profile.experienceLevel);
-          setHasEcmeter(profile.hasEcmeter);
-          setHasScales(profile.hasScales);
-          setHasClimateHub(profile.hasClimateHub);
-        }
-      } catch (err) {
-        console.error("Failed to load user profile configuration:", err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadSettings();
-  }, []);
-
-  // Submit the checkbox modifications back to our permanent ledger database
-  async function handleSaveSettings() {
-    setIsSaving(true);
-    try {
-      await updateUserProfile({
-        experienceLevel,
-        hasEcmeter,
-        hasScales,
-        hasClimateHub,
-      });
-      alert("Infrastructure configuration map updated successfully!");
-    } catch (err) {
-      console.error("Failed to save profile changes:", err);
-      alert("Error committing changes to database.");
-    } finally {
-      setIsSaving(false);
-    }
-  }
-
-  if (loading) {
-    return (
-      <AppShell>
-        <div className="flex h-[60vh] items-center justify-center text-sm font-medium text-slate-500 animate-pulse">
-          Synchronizing hardware profile layout matrix...
-        </div>
-      </AppShell>
-    );
-  }
+  const [activeTab, setActiveTab] = useState("nutrients");
 
   return (
     <AppShell>
-      <div className="max-w-3xl">
-        <SectionPanel
-          title="Facility Hardware Profile Matrix"
-          subtitle="Toggle the physical equipment active in your zone to dynamically adjust your dashboard views."
-        >
-          <div className="space-y-6">
-            {/* Experience Dropdown */}
-            <label className="grid gap-2 text-sm font-medium text-[#526059] dark:text-zinc-300">
-              Zone Cultivation Tier
-              <select
-                value={experienceLevel}
-                onChange={(e) => setExperienceLevel(e.target.value)}
-                className="w-full rounded-md border border-[#cad6cf] dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-sm outline-none focus:border-canopy text-slate-900 dark:text-zinc-100"
-              >
-                <option value="Beginner">Tier 1: Craft / Micro (Manual Logs)</option>
-                <option value="Intermediate">Tier 2: Commercial Scale (Probes Active)</option>
-                <option value="Commercial">Tier 3: Enterprise Facility (Full Automation)</option>
-              </select>
-            </label>
+      <div className="space-y-6">
+        {/* PAGE HEADER */}
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-100">Control Room Settings</h1>
+          <p className="text-sm text-slate-500 mt-1">
+            Configure system architectures, hardware peripherals, and facility recipe lines.
+          </p>
+        </div>
 
-            <div className="h-px bg-slate-200 dark:bg-zinc-800 my-4" />
-
-            {/* Hardware Gate Toggles */}
-            <span className="text-sm font-semibold text-graphite dark:text-zinc-200">
-              Active Facility Hardware Integrations
-            </span>
-
-            <div className="grid gap-4 sm:grid-cols-3 mt-2">
-              {/* Scale Card */}
-              <button
-                type="button"
-                onClick={() => setHasScales(!hasScales)}
-                className={`p-4 rounded-lg border text-left transition-all flex flex-col justify-between h-32 cursor-pointer select-none bg-white dark:bg-zinc-950 ${
-                  hasScales
-                    ? "border-canopy bg-emerald-50/20 dark:border-emerald-500 dark:bg-emerald-950/20"
-                    : "border-slate-200 dark:border-zinc-800 opacity-60"
-                }`}
-              >
-                <div className="flex justify-between items-center w-full">
-                  <Weight className={`size-5 ${hasScales ? "text-canopy dark:text-emerald-400" : "text-slate-400"}`} />
-                  <input
-                    type="checkbox"
-                    checked={hasScales}
-                    readOnly
-                    className="accent-canopy size-4 cursor-pointer"
-                  />
-                </div>
-                <div>
-                  <p className="font-semibold text-sm text-graphite dark:text-zinc-100">Moisture Scales</p>
-                  <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">Tracks dry-back weight curves</p>
-                </div>
-              </button>
-
-              {/* EC Meter Card */}
-              <button
-                type="button"
-                onClick={() => setHasEcmeter(!hasEcmeter)}
-                className={`p-4 rounded-lg border text-left transition-all flex flex-col justify-between h-32 cursor-pointer select-none bg-white dark:bg-zinc-950 ${
-                  hasEcmeter
-                    ? "border-canopy bg-emerald-50/20 dark:border-emerald-500 dark:bg-emerald-950/20"
-                    : "border-slate-200 dark:border-zinc-800 opacity-60"
-                }`}
-              >
-                <div className="flex justify-between items-center w-full">
-                  <Gauge className={`size-5 ${hasEcmeter ? "text-canopy dark:text-emerald-400" : "text-slate-400"}`} />
-                  <input
-                    type="checkbox"
-                    checked={hasEcmeter}
-                    readOnly
-                    className="accent-canopy size-4 cursor-pointer"
-                  />
-                </div>
-                <div>
-                  <p className="font-semibold text-sm text-graphite dark:text-zinc-100">Runoff EC Probes</p>
-                  <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">Monitors salt accumulations</p>
-                </div>
-              </button>
-
-              {/* Climate Hub Card */}
-              <button
-                type="button"
-                onClick={() => setHasClimateHub(!hasClimateHub)}
-                className={`p-4 rounded-lg border text-left transition-all flex flex-col justify-between h-32 cursor-pointer select-none bg-white dark:bg-zinc-950 ${
-                  hasClimateHub
-                    ? "border-canopy bg-emerald-50/20 dark:border-emerald-500 dark:bg-emerald-950/20"
-                    : "border-slate-200 dark:border-zinc-800 opacity-60"
-                }`}
-              >
-                <div className="flex justify-between items-center w-full">
-                  <Wifi className={`size-5 ${hasClimateHub ? "text-canopy dark:text-emerald-400" : "text-slate-400"}`} />
-                  <input
-                    type="checkbox"
-                    checked={hasClimateHub}
-                    readOnly
-                    className="accent-canopy size-4 cursor-pointer"
-                  />
-                </div>
-                <div>
-                  <p className="font-semibold text-sm text-graphite dark:text-zinc-100">Climate Sensor Hub</p>
-                  <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">Syncs live RH, Temp, & VPD</p>
-                </div>
-              </button>
-            </div>
-
-            {/* Save Button */}
+        {/* SUB-NAVIGATION TABS (Matches layout seen in image_dbc3f0.jpg) */}
+        <div className="border-b border-slate-200 dark:border-zinc-800">
+          <nav className="-mb-px flex space-x-8" aria-label="Tabs">
             <button
-              type="button"
-              disabled={isSaving}
-              onClick={handleSaveSettings}
-              className="w-full mt-4 bg-canopy text-white py-2 px-4 rounded-md font-semibold text-sm hover:opacity-90 active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer"
+              onClick={() => setActiveTab("hardware")}
+              className={`border-b-2 py-4 px-1 text-sm font-medium transition-colors ${
+                activeTab === "hardware"
+                  ? "border-canopy text-canopy dark:text-emerald-400"
+                  : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700"
+              }`}
             >
-              {isSaving ? "Syncing Choices..." : "Save Configuration Matrix"}
+              Hardware Connections
             </button>
+            <button
+              onClick={() => setActiveTab("nutrients")}
+              className={`border-b-2 py-4 px-1 text-sm font-medium transition-colors ${
+                activeTab === "nutrients"
+                  ? "border-canopy text-canopy dark:text-emerald-400"
+                  : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700"
+              }`}
+            >
+              Nutrient Feed Library
+            </button>
+            <button
+              onClick={() => setActiveTab("supplies")}
+              className={`border-b-2 py-4 px-1 text-sm font-medium transition-colors ${
+                activeTab === "supplies"
+                  ? "border-canopy text-canopy dark:text-emerald-400"
+                  : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700"
+              }`}
+            >
+              Purchases & Supplies
+            </button>
+          </nav>
+        </div>
+
+        {/* TAB CONTENT PANEL */}
+        {activeTab === "nutrients" && (
+          <div className="space-y-6">
+            <SectionPanel 
+              title="Master Recipe Formulations" 
+              subtitle="Review and edit systemic concentrations across your available brand schedules. These values dictate calculations sitewide."
+            >
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {commercialFeedSchedules.map((schedule) => (
+                  <div 
+                    key={schedule.id}
+                    className="p-5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm flex flex-col justify-between space-y-4"
+                  >
+                    {/* BRAND & STAGE BADGES */}
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                        {schedule.brand}
+                      </span>
+                      <span className="inline-flex items-center rounded-md bg-stone-100 dark:bg-zinc-800 px-2 py-0.5 text-xs font-medium text-slate-600 dark:text-zinc-400 capitalize">
+                        {schedule.stage || "Full Cycle"}
+                      </span>
+                    </div>
+
+                    {/* CONTENT & TARGETS */}
+                    <div>
+                      <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100 flex items-center gap-2">
+                        <FlaskConical className="size-4 text-canopy" />
+                        {schedule.brand || `${schedule.brand} Recipe`}
+                      </h3>
+                      
+                      <div className="mt-3 space-y-1.5">
+                        <div className="flex items-center justify-between text-xs text-slate-500">
+                          <span className="flex items-center gap-1"><Gauge className="size-3" /> Target Baseline:</span>
+                          <span className="font-semibold text-slate-800 dark:text-zinc-200">{schedule.targetEc} EC</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs text-slate-500">
+                          <span className="flex items-center gap-1"><Layers className="size-3" /> Concentrates:</span>
+                          <span className="font-semibold text-slate-800 dark:text-zinc-200">{schedule.doses.length} Parts</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* ACTION BUTTONS */}
+                    <div className="pt-3 border-t border-slate-100 dark:border-zinc-800 flex gap-2">
+                      <button 
+                        type="button"
+                        onClick={() => alert(`Editing parts configuration for ${schedule.brand}...`)}
+                        className="flex-1 inline-flex items-center justify-center gap-1 rounded-md bg-stone-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 py-1.5 text-xs font-medium text-slate-700 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
+                      >
+                        <Sliders className="size-3" /> Edit PPMs
+                      </button>
+                      <button 
+                        type="button"
+                        onClick={() => alert(`Viewing full breakdown matrix for ${schedule.brand}...`)}
+                        className="inline-flex items-center justify-center rounded-md bg-stone-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-zinc-300 hover:bg-stone-100 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
+                      >
+                        <FileText className="size-3" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+
+                {/* CREATE NEW CUSTOM LINE PLACEHOLDER (Matches card style of image_dbc3f0.jpg) */}
+                <div 
+                  onClick={() => alert("Custom Recipe Builder Coming Soon!")}
+                  className="p-5 rounded-xl border-2 border-dashed border-slate-300 dark:border-zinc-700 bg-stone-50/50 dark:bg-zinc-900/20 hover:border-canopy transition-all flex flex-col items-center justify-center text-center h-[178px] group cursor-pointer"
+                >
+                  <Plus className="size-6 text-slate-400 group-hover:text-canopy group-hover:scale-110 transition-transform" />
+                  <span className="mt-2 block text-sm font-semibold text-slate-900 dark:text-zinc-100">Create Custom Line</span>
+                  <span className="mt-1 block text-xs text-slate-400">Add proprietary inputs or supplements</span>
+                </div>
+              </div>
+            </SectionPanel>
           </div>
-        </SectionPanel>
+        )}
+
+        {/* GUEST PLACEHOLDERS FOR COMPLEMENTARY TABS */}
+        {activeTab === "hardware" && (
+          <SectionPanel title="Hardware Connections" subtitle="Manage IoT environment monitors, scaling terminals, and data loggers.">
+            <p className="text-sm text-slate-500">Hardware telemetry connection nodes can be configured here.</p>
+          </SectionPanel>
+        )}
+        
+        {activeTab === "supplies" && (
+          <SectionPanel title="Purchases & Supplies" subtitle="Track asset depletion rates and bulk supply invoices.">
+            <p className="text-sm text-slate-500">Asset log parameters can be managed here.</p>
+          </SectionPanel>
+        )}
       </div>
     </AppShell>
   );
