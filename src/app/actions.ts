@@ -68,7 +68,6 @@ export async function addDryBackLog(data: {
       stage: data.cultivar,
       dry_back: Math.max(0, Math.min(100, dryBackPercentage)),
       runoff_ec: data.runoff_ec,
-      // Default placeholder user_id mapping if your auth system isn't globally bound yet
       user_id: undefined 
     }
   });
@@ -88,7 +87,6 @@ export async function getUserProfile() {
           hasEcmeter: true,
           hasScales: true,
           hasClimateHub: true,
-          // Generate a dummy valid UUID for standard standalone profiling
           user_id: "00000000-0000-0000-0000-000000000000" 
         }
       });
