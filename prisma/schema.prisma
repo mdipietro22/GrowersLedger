@@ -1,6 +1,6 @@
 generator client {
   provider      = "prisma-client-js"
-  binaryTargets = ["native"]
+  binaryTargets = ["native", "darwin-arm64"]
 }
 
 datasource db {
@@ -34,23 +34,18 @@ model BuddyMessage {
 }
 
 model UserProfile {
-  id                   String   @id @default(uuid())
-  user_id              String   @unique @db.Uuid
-  experienceLevel      String   @default("Beginner") // Beginner, Intermediate, Commercial
+  id                 String   @id @default(uuid()) @db.Uuid @map("id")
+  updated_at         DateTime @default(now()) @map("updated_at")
+  user_tier          String   @default("FREE") @map("user_tier")
   
-  // Hardware Capabilities (Controls what UI elements render)
-  hasEcmeter           Boolean  @default(false)
-  hasScales            Boolean  @default(false)
-  hasClimateHub        Boolean  @default(false)
-  
-  // Integration Credentials (Encrypted or token references)
-  controllerBrand      String?  // "Vivosun", "TrollMaster", "Niwa", "Custom-API"
-  controllerToken      String?  @db.Text
-  controllerUsername   String?  
-  controllerPassword   String?  // In production, we encrypt this securely!
+  experienceLevel    String   @default("Beginner") @map("experience_level")
+  hasEcmeter         Boolean  @default(false)      @map("has_ecmeter")
+  hasScales          Boolean  @default(false)      @map("has_scales")
+  hasClimateHub      Boolean  @default(false)      @map("has_climate_hub")
+  controllerBrand    String?  @map("controller_brand")
+  controllerToken    String?  @map("controller_token")
+  controllerUsername String?  @map("controller_username")
+  controllerPassword String?  @map("controller_password")
 
-  created_at           DateTime @default(now())
-  updated_at           DateTime @updatedAt
-
-  @@map("user_profiles")
+  @@map("profiles")
 }

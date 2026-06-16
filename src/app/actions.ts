@@ -83,31 +83,20 @@ export async function getUserProfile() {
     if (!profile) {
       profile = await db.userProfile.create({
         data: {
+          id: "fd77b2f8-922c-4472-9392-694ccfbf27b9", // your active row user ID
+          user_tier: "FREE",
           experienceLevel: "Beginner",
-          hasEcmeter: true,
-          hasScales: true,
-          hasClimateHub: true,
-          user_id: "00000000-0000-0000-0000-000000000000" 
+          hasEcmeter: false,
+          hasScales: false,
+          hasClimateHub: false
         }
       });
     }
+    
     return profile;
   } catch (error) {
     console.error("Failed to query user profile from ledger database cluster:", error);
-    return {
-      id: "fallback",
-      user_id: "00000000-0000-0000-0000-000000000000",
-      experienceLevel: "Beginner",
-      hasEcmeter: true,
-      hasScales: true,
-      hasClimateHub: true,
-      controllerBrand: null,
-      controllerToken: null,
-      controllerUsername: null,
-      controllerPassword: null,
-      created_at: new Date(),
-      updated_at: new Date()
-    };
+    return null;
   }
 }
 
@@ -115,14 +104,16 @@ export async function getUserProfile() {
  * COMMITS GROWER GEAR SELECTIONS TO SUPABASE
  */
 export async function updateUserProfile(data: {
-  experienceLevel: string;
-  hasEcmeter: boolean;
-  hasScales: boolean;
-  hasClimateHub: boolean;
+  experienceLevel?: string;
+  hasEcmeter?: boolean;
+  hasScales?: boolean;
+  hasClimateHub?: boolean;
 }) {
+  // 1. Get the current logged-in user profile dynamically
   const current = await db.userProfile.findFirst();
 
   if (current) {
+    // 2. If it exists, update their row with the toggled toggles from the UI
     return await db.userProfile.update({
       where: { id: current.id },
       data: {
@@ -133,14 +124,14 @@ export async function updateUserProfile(data: {
       }
     });
   } else {
+    // 3. If no profile exists yet, create one automatically
     return await db.userProfile.create({
       data: {
-        experienceLevel: data.experienceLevel,
-        hasEcmeter: data.hasEcmeter,
-        hasScales: data.hasScales,
-        hasClimateHub: data.hasClimateHub,
-        user_id: "00000000-0000-0000-0000-000000000000"
-      }
+        experienceLevel: data.experienceLevel ?? "Beginner",
+        hasEcmeter: data.hasEcmeter ?? false,
+        hasScales: data.hasScales ?? false,
+        hasClimateHub: data.hasClimateHub ?? false
+      } as any
     });
   }
 }

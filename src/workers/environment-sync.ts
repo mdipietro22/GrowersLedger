@@ -44,11 +44,11 @@ export async function saveTelemetryToDatabase(reading: ControllerReading) {
 
   await historyLogClient.create({
     data: {
-      stage: "Veg-Room-1",
+      stage: "VEG",
       vpd: reading.vpd,
       dry_back: 0,
       runoff_ec: 0,
-      user_id: "00000000-0000-0000-0000-000000000000",
+      user_id: "94030fb8-4830-4a0f-8b35-4c2aa49c156f",
       notes: `Automated Telemetry Sync: Temp ${reading.temperatureF}°F | RH ${reading.humidity}%`,
       created_at: reading.recordedAt ? new Date(reading.recordedAt) : new Date(),
     }

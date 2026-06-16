@@ -302,35 +302,6 @@ export default function Page() {
         </SectionPanel>
       </div>
 
-      {/* 🌿 FEED LINE SELECTORS */}
-      <div className="mt-6 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-        <SectionPanel
-          title="Commercial Feed Schedules"
-          subtitle="Inject a proven line into the top-off matrix with one click."
-        >
-          <div className="grid gap-3">
-            {commercialFeedSchedules.map((schedule) => (
-              <button
-                key={schedule.id}
-                type="button"
-                className="rounded-md border border-[#d9e2dc] dark:border-zinc-800 p-3 text-left transition bg-white dark:bg-zinc-950 hover:border-canopy dark:hover:border-emerald-500 hover:bg-mist dark:hover:bg-zinc-900"
-                onClick={() => applySchedule(schedule)}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <span className="font-semibold text-graphite dark:text-zinc-100">{schedule.brand}</span>
-                  <span className="rounded-md bg-[#f4f1ea] dark:bg-zinc-800 px-2 py-1 text-xs font-semibold uppercase text-clay dark:text-orange-400">
-                    {schedule.stage}
-                  </span>
-                </div>
-                <p className="mt-1 text-sm text-[#66736b] dark:text-zinc-400">
-                  {schedule.label} - Target EC {schedule.targetEc}, pH {schedule.targetPh}
-                </p>
-              </button>
-            ))}
-          </div>
-        </SectionPanel>
-      </div>
-
       {/* 📈 ANALYTICS & TIMELINE CHARTS VISIBILITY GATES */}
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         {profile.hasScales && (
