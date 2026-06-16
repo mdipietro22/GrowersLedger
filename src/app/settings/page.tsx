@@ -2,123 +2,184 @@
 
 import { useState, useEffect } from "react";
 import { AppShell } from "@/components/layout/AppShell";
+import { SectionPanel } from "@/components/layout/SectionPanel";
 import { getUserProfile, updateUserProfile } from "@/app/actions";
-import { Gauge, Sliders, ShieldCheck, ThermometerSun, Weight } from "lucide-react";
+import { Gauge, Sliders, Weight, Wifi } from "lucide-react";
 
 export default function SettingsPage() {
-  const [loading, setLoading] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
-  
-  // UI Form States
   const [experienceLevel, setExperienceLevel] = useState("Beginner");
   const [hasEcmeter, setHasEcmeter] = useState(false);
   const [hasScales, setHasScales] = useState(false);
   const [hasClimateHub, setHasClimateHub] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-  // Load existing configuration from database on launch
+  // Load saved preferences from Supabase when the user opens the page
   useEffect(() => {
-    async function loadConfig() {
-      const profile = await getUserProfile();
-      setExperienceLevel(profile.experienceLevel);
-      setHasEcmeter(profile.hasEcmeter);
-      setHasScales(profile.hasScales);
-      setHasClimateHub(profile.hasClimateHub);
-      setLoading(false);
+    async function loadSettings() {
+      try {
+        const profile = await getUserProfile();
+        if (profile) {
+          setExperienceLevel(profile.experienceLevel);
+          setHasEcmeter(profile.hasEcmeter);
+          setHasScales(profile.hasScales);
+          setHasClimateHub(profile.hasClimateHub);
+        }
+      } catch (err) {
+        console.error("Failed to load user profile configuration:", err);
+      } finally {
+        setLoading(false);
+      }
     }
-    loadConfig();
+    loadSettings();
   }, []);
 
+  // Submit the checkbox modifications back to our permanent ledger database
   async function handleSaveSettings() {
     setIsSaving(true);
     try {
-      await updateUserProfile({ experienceLevel, hasEcmeter, hasScales, hasClimateHub });
-      alert("Facility infrastructure profile synchronized!");
+      await updateUserProfile({
+        experienceLevel,
+        hasEcmeter,
+        hasScales,
+        hasClimateHub,
+      });
+      alert("Infrastructure configuration map updated successfully!");
     } catch (err) {
-      console.error(err);
+      console.error("Failed to save profile changes:", err);
+      alert("Error committing changes to database.");
     } finally {
       setIsSaving(false);
     }
   }
 
-  if (loading) return <div className="p-12 text-center text-sm animate-pulse">Loading profiles...</div>;
+  if (loading) {
+    return (
+      <AppShell>
+        <div className="flex h-[60vh] items-center justify-center text-sm font-medium text-slate-500 animate-pulse">
+          Synchronizing hardware profile layout matrix...
+        </div>
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell>
-      <div className="max-w-3xl mx-auto space-y-6 text-slate-900 dark:text-zinc-100">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Facility Configuration</h1>
-          <p className="text-sm text-slate-500">Tailor the system inputs based on your active equipment and management tier.</p>
-        </div>
+      <div className="max-w-3xl">
+        <SectionPanel
+          title="Facility Hardware Profile Matrix"
+          subtitle="Toggle the physical equipment active in your zone to dynamically adjust your dashboard views."
+        >
+          <div className="space-y-6">
+            {/* Experience Dropdown */}
+            <label className="grid gap-2 text-sm font-medium text-[#526059] dark:text-zinc-300">
+              Zone Cultivation Tier
+              <select
+                value={experienceLevel}
+                onChange={(e) => setExperienceLevel(e.target.value)}
+                className="w-full rounded-md border border-[#cad6cf] dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-sm outline-none focus:border-canopy text-slate-900 dark:text-zinc-100"
+              >
+                <option value="Beginner">Tier 1: Craft / Micro (Manual Logs)</option>
+                <option value="Intermediate">Tier 2: Commercial Scale (Probes Active)</option>
+                <option value="Commercial">Tier 3: Enterprise Facility (Full Automation)</option>
+              </select>
+            </label>
 
-        {/* EXPERIENCE TIERS */}
-        <div className="bg-white dark:bg-zinc-900 border border-[#cad6cf] dark:border-zinc-800 rounded-xl p-5 shadow-sm space-y-3">
-          <label className="text-sm font-semibold flex items-center gap-2">
-            <Sliders className="size-4 text-canopy" /> Experience Profile
-          </label>
-          <div className="grid grid-cols-3 gap-3">
-            {["Beginner", "Intermediate", "Commercial"].map((tier) => (
+            <div className="h-px bg-slate-200 dark:bg-zinc-800 my-4" />
+
+            {/* Hardware Gate Toggles */}
+            <span className="text-sm font-semibold text-graphite dark:text-zinc-200">
+              Active Facility Hardware Integrations
+            </span>
+
+            <div className="grid gap-4 sm:grid-cols-3 mt-2">
+              {/* Scale Card */}
               <button
-                key={tier}
                 type="button"
-                onClick={() => setExperienceLevel(tier)}
-                className={`py-3 text-xs font-bold uppercase tracking-wider rounded-lg border transition-all ${
-                  experienceLevel === tier
-                    ? "border-canopy bg-emerald-50/20 dark:bg-emerald-950/20 text-canopy ring-2 ring-canopy"
-                    : "border-[#cad6cf] dark:border-zinc-800 bg-white dark:bg-zinc-900"
+                onClick={() => setHasScales(!hasScales)}
+                className={`p-4 rounded-lg border text-left transition-all flex flex-col justify-between h-32 cursor-pointer select-none bg-white dark:bg-zinc-950 ${
+                  hasScales
+                    ? "border-canopy bg-emerald-50/20 dark:border-emerald-500 dark:bg-emerald-950/20"
+                    : "border-slate-200 dark:border-zinc-800 opacity-60"
                 }`}
               >
-                {tier}
+                <div className="flex justify-between items-center w-full">
+                  <Weight className={`size-5 ${hasScales ? "text-canopy dark:text-emerald-400" : "text-slate-400"}`} />
+                  <input
+                    type="checkbox"
+                    checked={hasScales}
+                    readOnly
+                    className="accent-canopy size-4 cursor-pointer"
+                  />
+                </div>
+                <div>
+                  <p className="font-semibold text-sm text-graphite dark:text-zinc-100">Moisture Scales</p>
+                  <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">Tracks dry-back weight curves</p>
+                </div>
               </button>
-            ))}
+
+              {/* EC Meter Card */}
+              <button
+                type="button"
+                onClick={() => setHasEcmeter(!hasEcmeter)}
+                className={`p-4 rounded-lg border text-left transition-all flex flex-col justify-between h-32 cursor-pointer select-none bg-white dark:bg-zinc-950 ${
+                  hasEcmeter
+                    ? "border-canopy bg-emerald-50/20 dark:border-emerald-500 dark:bg-emerald-950/20"
+                    : "border-slate-200 dark:border-zinc-800 opacity-60"
+                }`}
+              >
+                <div className="flex justify-between items-center w-full">
+                  <Gauge className={`size-5 ${hasEcmeter ? "text-canopy dark:text-emerald-400" : "text-slate-400"}`} />
+                  <input
+                    type="checkbox"
+                    checked={hasEcmeter}
+                    readOnly
+                    className="accent-canopy size-4 cursor-pointer"
+                  />
+                </div>
+                <div>
+                  <p className="font-semibold text-sm text-graphite dark:text-zinc-100">Runoff EC Probes</p>
+                  <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">Monitors salt accumulations</p>
+                </div>
+              </button>
+
+              {/* Climate Hub Card */}
+              <button
+                type="button"
+                onClick={() => setHasClimateHub(!hasClimateHub)}
+                className={`p-4 rounded-lg border text-left transition-all flex flex-col justify-between h-32 cursor-pointer select-none bg-white dark:bg-zinc-950 ${
+                  hasClimateHub
+                    ? "border-canopy bg-emerald-50/20 dark:border-emerald-500 dark:bg-emerald-950/20"
+                    : "border-slate-200 dark:border-zinc-800 opacity-60"
+                }`}
+              >
+                <div className="flex justify-between items-center w-full">
+                  <Wifi className={`size-5 ${hasClimateHub ? "text-canopy dark:text-emerald-400" : "text-slate-400"}`} />
+                  <input
+                    type="checkbox"
+                    checked={hasClimateHub}
+                    readOnly
+                    className="accent-canopy size-4 cursor-pointer"
+                  />
+                </div>
+                <div>
+                  <p className="font-semibold text-sm text-graphite dark:text-zinc-100">Climate Sensor Hub</p>
+                  <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">Syncs live RH, Temp, & VPD</p>
+                </div>
+              </button>
+            </div>
+
+            {/* Save Button */}
+            <button
+              type="button"
+              disabled={isSaving}
+              onClick={handleSaveSettings}
+              className="w-full mt-4 bg-canopy text-white py-2 px-4 rounded-md font-semibold text-sm hover:opacity-90 active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer"
+            >
+              {isSaving ? "Syncing Choices..." : "Save Configuration Matrix"}
+            </button>
           </div>
-        </div>
-
-        {/* HARDWARE INVENTORY INJECTIONS */}
-        <div className="bg-white dark:bg-zinc-900 border border-[#cad6cf] dark:border-zinc-800 rounded-xl p-5 shadow-sm space-y-4">
-          <h3 className="text-sm font-semibold">Active Hardware & Tools</h3>
-          
-          <label className="flex items-center justify-between p-3 rounded-lg hover:bg-mist dark:hover:bg-zinc-950 border dark:border-zinc-800 cursor-pointer transition-all">
-            <div className="flex items-center gap-3">
-              <Weight className="size-5 text-slate-400" />
-              <div>
-                <p className="text-sm font-medium">Digital Runoff Moisture Scales</p>
-                <p className="text-xs text-slate-400">Track precise dry-back curves using pot target weights.</p>
-              </div>
-            </div>
-            <input type="checkbox" checked={hasScales} onChange={(e) => setHasScales(e.target.checked)} className="size-4 accent-canopy" />
-          </label>
-
-          <label className="flex items-center justify-between p-3 rounded-lg hover:bg-mist dark:hover:bg-zinc-950 border dark:border-zinc-800 cursor-pointer transition-all">
-            <div className="flex items-center gap-3">
-              <Gauge className="size-5 text-slate-400" />
-              <div>
-                <p className="text-sm font-medium">Substrate EC & Runoff Probe</p>
-                <p className="text-xs text-slate-400">Measure accumulated solution salts inside porous rockwool or coco coir.</p>
-              </div>
-            </div>
-            <input type="checkbox" checked={hasEcmeter} onChange={(e) => setHasEcmeter(e.target.checked)} className="size-4 accent-canopy" />
-          </label>
-
-          <label className="flex items-center justify-between p-3 rounded-lg hover:bg-mist dark:hover:bg-zinc-950 border dark:border-zinc-800 cursor-pointer transition-all">
-            <div className="flex items-center gap-3">
-              <ThermometerSun className="size-5 text-slate-400" />
-              <div>
-                <p className="text-sm font-medium">Automated Controller Sync Hub (Vivosun / Niwa)</p>
-                <p className="text-xs text-slate-400">Pull streaming environment metrics via cloud telemetry adapters.</p>
-              </div>
-            </div>
-            <input type="checkbox" checked={hasClimateHub} onChange={(e) => setHasClimateHub(e.target.checked)} className="size-4 accent-canopy" />
-          </label>
-        </div>
-
-        <button
-          onClick={handleSaveSettings}
-          disabled={isSaving}
-          className="w-full bg-canopy text-white font-semibold text-sm py-2.5 rounded-lg hover:opacity-90 active:scale-95 transition-all shadow-md flex items-center justify-center gap-2"
-        >
-          <ShieldCheck className="size-4" />
-          {isSaving ? "Saving..." : "Save Configuration Matrix"}
-        </button>
+        </SectionPanel>
       </div>
     </AppShell>
   );
