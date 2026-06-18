@@ -11,7 +11,10 @@ import {
   Cpu,
   Keyboard,
   AlertTriangle,
-  ShieldAlert
+  ShieldAlert,
+  Sliders,
+  TrendingUp,
+  Layers
 } from "lucide-react";
 import { useMemo, useState, useEffect } from "react";
 import {
@@ -51,7 +54,7 @@ export default function Page() {
     hasClimateHub: true
   });
 
-  // --- 2. LIVE DATABASE TELEMETRY STATES (UPDATED WRAPPED STEERING SPEC) ---
+  // --- 2. LIVE DATABASE TELEMETRY STATES ---
   const [dbDryBackLogs, setDbDryBackLogs] = useState<DryBackLog[]>([]);
   const [dbEnvironmentReadings, setDbEnvironmentReadings] = useState<EnvironmentReading[]>([]);
   const [customBlueprints, setCustomBlueprints] = useState<any[]>([]);
@@ -160,11 +163,29 @@ export default function Page() {
   }
 
   // --- TELEMETRY STREAM BINDINGS ---
-  const sensorWeight = dbDryBackLogs[dbDryBackLogs.length - 1]?.weight ?? 14.5;
-  const sensorEc = dbDryBackLogs[dbDryBackLogs.length - 1]?.runoff_ec ?? 1.45;
+  const latestTelemetryPacket = useMemo(() => {
+    if (!dbEnvironmentReadings || dbEnvironmentReadings.length === 0) return null;
+    return dbEnvironmentReadings[dbEnvironmentReadings.length - 1] as Record<string, any>;
+  }, [dbEnvironmentReadings]);
+
+  const sensorWeight = latestTelemetryPacket && typeof latestTelemetryPacket.dry_back !== 'undefined' && latestTelemetryPacket.dry_back !== null
+    ? Number(latestTelemetryPacket.dry_back)
+    : (dbDryBackLogs[dbDryBackLogs.length - 1]?.weight ?? 14.5);
+
+  const sensorEc = latestTelemetryPacket && typeof latestTelemetryPacket.runoff_ec !== 'undefined' && latestTelemetryPacket.runoff_ec !== null
+    ? Number(latestTelemetryPacket.runoff_ec)
+    : (dbDryBackLogs[dbDryBackLogs.length - 1]?.runoff_ec ?? 1.45);
 
   const effectiveWeight = isSensorDriven ? sensorWeight : currentWeight;
   const effectiveEc = isSensorDriven ? sensorEc : currentEc;
+  
+  const currentTemperature = latestTelemetryPacket && typeof latestTelemetryPacket.temperature !== 'undefined' && latestTelemetryPacket.temperature !== null
+    ? Number(latestTelemetryPacket.temperature).toFixed(1) 
+    : "78.5";
+    
+  const currentHumidity = latestTelemetryPacket && typeof latestTelemetryPacket.humidity !== 'undefined' && latestTelemetryPacket.humidity !== null
+    ? Number(latestTelemetryPacket.humidity).toFixed(0) 
+    : "60";
 
   // --- 7. CROP-STEERING CALCULATIONS ---
   const activeDryBack = useMemo(() => {
@@ -189,51 +210,38 @@ export default function Page() {
     });
   }, [activeSchedule.doses, activeSchedule.targetEc, effectiveEc, leftoverGallons, reservoirGallons]);
 
-  // --- AUTOMATED REAL-TIME GROW ALERTS ENGINE (UPDATED TO LAYER 3 SPECS) ---
+  // --- AUTOMATED REAL-TIME GROW ALERTS ENGINE ---
   const dynamicGrowAlerts = useMemo(() => {
     const alerts: Array<{ type: "danger" | "warning" | "success" | "neutral" | "critical"; text: string }> = [];
     
-    // Ingest algorithmic array outputs natively from cultivation engine layers
     if (reservoirDelta.alerts && reservoirDelta.alerts.length > 0) {
       reservoirDelta.alerts.forEach(msg => {
-        alerts.push({
-          type: reservoirDelta.isCriticalClamp ? "critical" : "warning",
-          text: msg
-        });
+        alerts.push({ type: reservoirDelta.isCriticalClamp ? "critical" : "warning", text: msg });
       });
     }
 
     if (activeDryBack.alerts && activeDryBack.alerts.length > 0) {
       activeDryBack.alerts.forEach(msg => {
-        alerts.push({
-          type: "danger",
-          text: msg
-        });
+        alerts.push({ type: "danger", text: msg });
       });
     }
 
-    // Standard Trend Evaluations
     if (effectiveEc > 2.5) {
       alerts.push({
         type: "warning",
-        text: `High Substrate Salt Accumulation detected (${effectiveEc.toFixed(2)} EC). Reduce input concentrate ratios on your next reservoir fill to avoid root lockout.`
-      });
-    } else if (effectiveEc < 1.0 && effectiveEc > 0) {
-      alerts.push({
-        type: "neutral",
-        text: `Nutrient levels are lean (${effectiveEc.toFixed(2)} EC). Consider ramping up target mix baselines to match vegetative uptake spikes.`
+        text: `High Substrate Salt Accumulation (${effectiveEc.toFixed(2)} EC). Dilute next input feed volume.`
       });
     }
 
     if (activeDryBack.dryBackPercent >= 85) {
       alerts.push({
-        type: "danger",
-        text: `Critical dry-back target reached (${activeDryBack.dryBackPercent.toFixed(0)}%). Root zone is approaching permanent wilting point. Initiate irrigation immediately.`
+        type: "critical",
+        text: `Critical dry-back limit (${activeDryBack.dryBackPercent.toFixed(0)}%). Root-zone wilting stress imminent.`
       });
     } else if (activeDryBack.dryBackPercent > 60) {
       alerts.push({
         type: "success",
-        text: `Generative target window active (${activeDryBack.dryBackPercent.toFixed(0)}%). Dry-back goals achieved—perfect time to feed without risking root rot.`
+        text: `Generative steering window active (${activeDryBack.dryBackPercent.toFixed(0)}%). Safe irrigation point confirmed.`
       });
     }
 
@@ -249,8 +257,8 @@ export default function Page() {
   if (loading) {
     return (
       <AppShell>
-        <div className="flex h-[60vh] items-center justify-center text-sm font-medium text-slate-500 dark:text-zinc-400 animate-pulse">
-          Loading synchronized cultivation telemetry ledger...
+        <div className="flex h-[75vh] items-center justify-center bg-[#0B0F19] text-sm font-semibold text-zinc-400 tracking-wide animate-pulse">
+          Initializing secure telemetry pipelines and core ledger nodes...
         </div>
       </AppShell>
     );
@@ -258,325 +266,371 @@ export default function Page() {
 
   return (
     <AppShell>
-      {/* 🚀 CULTIVATION ACTION CENTER WITH BIOLOGICAL GUARDRAIL INTERCEPTIONS */}
-      <section className="mb-6 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-zinc-800 pb-4">
+      <div className="min-h-screen bg-[#0B0F19] text-zinc-100 p-1 lg:p-4 font-sans selection:bg-emerald-500/30">
+        
+        {/* TOP COMMAND NAVIGATION BAR */}
+        <header className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-800 pb-5">
           <div>
-            <h2 className="text-base font-bold text-slate-900 dark:text-zinc-100 flex items-center gap-2">
-              <Cpu className="size-5 text-canopy dark:text-emerald-400" />
-              Live Control Room Diagnostics
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">Automated facility operational ruleset evaluations and crop telemetry data ingestion logs.</p>
+            <div className="flex items-center gap-2">
+              <span className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded">
+                Production Environment
+              </span>
+            </div>
+            <h1 className="text-2xl font-black tracking-tight text-white mt-1">Facility Control Room</h1>
+            <p className="text-xs text-zinc-400 mt-0.5">Real-time telemetry aggregation and structural crop-steering optimization arrays.</p>
           </div>
 
-          <div className="inline-flex rounded-lg bg-stone-100 dark:bg-zinc-950 p-1 border border-slate-200 dark:border-zinc-800 self-start sm:self-auto">
+          {/* SENSOR INGESTION MASTER CONTROL */}
+          <div className="inline-flex rounded-xl bg-zinc-950 p-1 border border-zinc-800 self-start md:self-auto shadow-inner">
             <button
               type="button"
               onClick={() => setIsSensorDriven(false)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                 !isSensorDriven 
-                  ? "bg-white dark:bg-zinc-800 text-slate-900 dark:text-white shadow-sm" 
-                  : "text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                  ? "bg-zinc-800 text-white shadow-md ring-1 ring-zinc-700/50" 
+                  : "text-zinc-500 hover:text-zinc-300"
               }`}
             >
-              <Keyboard className="size-3.5" /> Manual Entry
+              <Keyboard className="size-3.5" /> Manual Ledger Mode
             </button>
             <button
               type="button"
               onClick={() => setIsSensorDriven(true)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                 isSensorDriven 
-                  ? "bg-white dark:bg-zinc-800 text-slate-900 dark:text-white shadow-sm" 
-                  : "text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                  ? "bg-emerald-600 text-white shadow-md shadow-emerald-900/20 ring-1 ring-emerald-500/30" 
+                  : "text-zinc-500 hover:text-zinc-300"
               }`}
             >
-              <Cpu className="size-3.5" /> Live Sensor Tracking
+              <Cpu className="size-3.5" /> Hardware Stream Active
             </button>
           </div>
-        </div>
+        </header>
 
-        {/* COMPREHENSIVE GUARDRAIL DISPATCH SYSTEM */}
+        {/* INCIDENT REPORT & FAULT MONITOR LINE */}
         {dynamicGrowAlerts.length > 0 && (
-          <div className="mt-4 space-y-2">
+          <div className="mb-6 grid gap-2">
             {dynamicGrowAlerts.map((alert, idx) => (
               <div 
                 key={idx}
-                className={`p-3 rounded-lg border text-xs font-medium flex items-start gap-2.5 transition-all duration-300 ${
-                  alert.type === "critical" ? "bg-red-100 text-red-950 border-red-300 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900 ring-2 ring-red-500/20" :
-                  alert.type === "danger" ? "bg-red-50 text-red-800 border-red-200 dark:bg-red-950/20 dark:text-red-400 dark:border-red-900/50" :
-                  alert.type === "warning" ? "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/20 dark:text-amber-400 dark:border-amber-900" :
-                  alert.type === "success" ? "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/20 dark:text-emerald-400 dark:border-emerald-900" :
-                  "bg-slate-50 text-slate-700 border-slate-200 dark:bg-zinc-950/40 dark:text-zinc-200 dark:border-zinc-800"
+                className={`p-3.5 rounded-xl border text-xs font-semibold flex items-start gap-3 shadow-sm transition-all duration-300 ${
+                  alert.type === "critical" ? "bg-red-950/30 text-red-300 border-red-900/60 ring-1 ring-red-500/10" :
+                  alert.type === "danger" ? "bg-red-950/20 text-red-400 border-red-950/50" :
+                  alert.type === "warning" ? "bg-amber-950/30 text-amber-300 border-amber-900/40" :
+                  alert.type === "success" ? "bg-emerald-950/30 text-emerald-400 border-emerald-900/40" :
+                  "bg-zinc-900/50 text-zinc-300 border-zinc-800"
                 }`}
               >
                 {alert.type === "critical" ? (
-                  <ShieldAlert className="size-4 shrink-0 mt-0.5 text-red-600 dark:text-red-400 animate-bounce" />
+                  <ShieldAlert className="size-4.5 shrink-0 text-red-400 animate-pulse mt-0.5" />
                 ) : (
-                  <AlertTriangle className={`size-4 shrink-0 mt-0.5 ${
-                    alert.type === "danger" || alert.type === "warning" ? "text-amber-500" : "text-canopy dark:text-emerald-400"
+                  <AlertTriangle className={`size-4.5 shrink-0 mt-0.5 ${
+                    alert.type === "danger" || alert.type === "warning" ? "text-amber-500" : "text-emerald-400"
                   }`} />
                 )}
                 <div className="flex-1">
-                  {alert.type === "critical" && <span className="font-bold block uppercase tracking-wide text-[10px] text-red-600 dark:text-red-400 mb-0.5">Automated Interception Active</span>}
-                  <span>{alert.text}</span>
+                  {alert.type === "critical" && <span className="font-extrabold text-[10px] uppercase tracking-wider text-red-400 block mb-0.5">Automated Facility Intervention</span>}
+                  <span className="leading-relaxed">{alert.text}</span>
                 </div>
               </div>
             ))}
           </div>
         )}
-      </section>
 
-      {/* 📊 CORE TOP METRICS SUMMARY CARDS */}
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {profile.hasScales && (
-          <MetricCard
-            icon={Weight}
-            label="Dry-back progress"
-            value={`${activeDryBack.dryBackPercent.toFixed(0)}%`}
-            detail={activeDryBack.isClamped ? "System safety override clamp active." : `${activeDryBack.poundsUntilIrrigation.toFixed(1)} lb above target in ${containerGallons} gal pots.`}
-          />
-        )}
-        <MetricCard
-          icon={Droplets}
-          label="Reservoir top-off"
-          value={`${reservoirDelta.topOffGallons} gal`}
-          detail={`${reservoirDelta.waterPercentToAdd}% of the tank remains to be mixed without concentrating leftovers.`}
-        />
-        {profile.hasClimateHub && (
-          <MetricCard
-            icon={ThermometerSun}
-            label="Room climate"
-            value={`${dbEnvironmentReadings.at(-1)?.temperatureF.toFixed(1) ?? "N/A"} F`}
-            detail={`${dbEnvironmentReadings.at(-1)?.humidity ?? 0}% RH with ${averageVpd(dbEnvironmentReadings)} avg VPD.`}
-          />
-        )}
-        {profile.hasEcmeter && (
-          <MetricCard
-            icon={Gauge}
-            label="Runoff EC"
-            value={`${effectiveEc.toFixed(2)}`}
-            detail={isSensorDriven ? "Streaming continuously from verified inline hardware probe terminal nodes." : "Tracked directly on dry-back logs as manual runoff entries."}
-          />
-        )}
-      </div>
-
-      {/* 🎛️ DATA ENTRY AND INPUT PANELS */}
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
-        {profile.hasScales && (
-          <SectionPanel
-            title="Hyper-Specific Dry-Back Calculator"
-            subtitle="Enter actual container and media weights to project the next irrigation window."
-          >
-            <div className="grid gap-3 sm:grid-cols-2">
-              <NumberField label="Container gallons" value={containerGallons} onChange={setContainerGallons} />
-              <NumberField label="Wet media weight" value={wetWeight} onChange={setWetWeight} />
-              <NumberField label="Dry target weight" value={dryTargetWeight} onChange={setDryTargetWeight} />
-              <div className="grid gap-1">
-                <span className="text-sm font-medium text-[#526059] dark:text-zinc-200">Current weight</span>
-                <NumberInput 
-                  ariaLabel="Current weight input field" 
-                  value={effectiveWeight} 
-                  onChange={setCurrentWeight} 
-                  disabled={isSensorDriven} 
-                />
-                {isSensorDriven && <span className="text-[10px] text-canopy dark:text-emerald-400 font-medium">Locked to Sensor Telemetry</span>}
+        {/* 📊 HIGH-DENSITY PRIMARY TELEMETRY GAUGES */}
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4 mb-6">
+          {profile.hasScales && (
+            <div className="bg-zinc-900/90 border border-zinc-800/80 rounded-2xl p-4 shadow-xl flex items-center gap-4">
+              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 shadow-inner">
+                <Weight className="size-6" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <span className="text-[11px] uppercase tracking-wider font-bold text-zinc-500 block">Dry-Back Progress</span>
+                <span className="text-2xl font-black text-white block mt-0.5">{activeDryBack.dryBackPercent.toFixed(0)}%</span>
+                <span className="text-[11px] text-zinc-400 block truncate mt-0.5">{activeDryBack.poundsUntilIrrigation.toFixed(1)} lbs to target limit</span>
               </div>
             </div>
-            <div className={`mt-4 rounded-md p-4 transition-colors duration-200 ${activeDryBack.isClamped ? "bg-amber-50 dark:bg-amber-950/20" : "bg-mist dark:bg-zinc-950/50"}`}>
-              <div className={`flex items-center gap-2 text-sm font-semibold ${activeDryBack.isClamped ? "text-amber-600 dark:text-amber-400" : "text-canopy dark:text-emerald-400"}`}>
-                <Activity aria-hidden="true" className="size-4" />
-                Next watering projection
-              </div>
-              <p className="mt-2 text-sm leading-6 text-[#526059] dark:text-zinc-300">
-                {activeDryBack.isClamped ? (
-                  "Projections suspended due to telemetry error calculations. Check input container properties above."
-                ) : (
-                  <>Current media is {activeDryBack.dryBackPercent.toFixed(1)}% through target dry-back. Irrigate in about {activeDryBack.estimatedHoursUntilWater} hours.</>
-                )}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              disabled={isSaving || activeDryBack.isClamped}
-              onClick={handleSaveLog}
-              className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-md bg-canopy dark:bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:opacity-90 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
-            >
-              {isSaving ? "Syncing to Cloud..." : "Commit Current Weights to Supabase"}
-            </button>
-          </SectionPanel>
-        )}
-
-        <SectionPanel
-          title="Reservoir Top-Off Matrix"
-          subtitle="Dose only the missing water volume so the existing concentrate is preserved."
-        >
-          {/* ✨ DUAL MODE CONTRAST BOOSTED SELECTION BAR */}
-          <div className="mb-4 p-3 rounded-md bg-stone-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-100 flex items-center gap-1.5">
-              <Sprout className="size-4 text-canopy dark:text-emerald-400" /> Select Nutrient Line:
-            </span>
-            <select
-              value={activeLineId}
-              onChange={(e) => setActiveLineId(e.target.value)}
-              className="text-xs font-semibold rounded-md border border-[#cad6cf] dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1.5 outline-none text-slate-800 dark:text-zinc-100 cursor-pointer focus:border-canopy"
-            >
-              {combinedSchedules.map((s) => (
-                <option key={s.id} value={s.id} className="dark:bg-zinc-900 dark:text-zinc-100">
-                  {s.brand} {s.stage ? `(${s.stage})` : ""}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-3">
-            <NumberField label="Reservoir size (gal)" value={reservoirGallons} onChange={setReservoirGallons} />
-            <NumberField label="Leftover volume (gal)" value={leftoverGallons} onChange={setLeftoverGallons} />
-            <div className="grid gap-1">
-              <div className="flex justify-between items-center">
-                <span className="text-sm font-medium text-[#526059] dark:text-zinc-200">Current probe EC</span>
-                {!isSensorDriven && (
-                  <button 
-                    type="button" 
-                    onClick={() => setCurrentEc(0)} 
-                    className="text-[10px] uppercase tracking-wider font-bold text-clay dark:text-orange-400 hover:underline cursor-pointer"
-                  >
-                    No Meter
-                  </button>
-                )}
-              </div>
-              <NumberInput 
-                ariaLabel="Current probe EC" 
-                value={effectiveEc} 
-                onChange={setCurrentEc} 
-                disabled={isSensorDriven}
-              />
-              {isSensorDriven && <span className="text-[10px] text-canopy dark:text-emerald-400 font-medium">Locked to Sensor Telemetry</span>}
-            </div>
-          </div>
-          
-          <div className="mt-4 space-y-3">
-            {activeSchedule.doses.map((dose: NutrientDose, index: number) => (
-              <div key={`${dose.product}-${index}`} className="grid gap-3 sm:grid-cols-[1fr_140px_120px]">
-                <div className="rounded-md border border-[#cad6cf] dark:border-zinc-800 bg-[#f8faf9] dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 px-3 py-2 text-sm">
-                  {dose.product}
-                </div>
-                <div className="rounded-md border border-[#cad6cf] dark:border-zinc-800 bg-[#f8faf9] dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 px-3 py-2 text-sm text-center">
-                  {dose.mlPerGallon} mL/gal
-                </div>
-                <div className={`rounded-md border dark:border-zinc-800 px-3 py-2 text-sm font-semibold text-center sm:text-left transition-colors duration-200 ${
-                  reservoirDelta.isCriticalClamp ? "bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400" : "bg-[#f4f1ea] dark:bg-zinc-950 text-clay dark:text-orange-400"
-                }`}>
-                  {reservoirDelta.nutrientsToAdd[index]?.totalMl ?? 0} ml
-                </div>
-              </div>
-            ))}
-          </div>
-        </SectionPanel>
-      </div>
-
-      {/* 📈 ANALYTICS CHARTS */}
-      <div className="mt-6 grid gap-6 xl:grid-cols-2">
-        {profile.hasScales && (
-          <ChartFrame title="Dry-Back Weight Cycle" value={`${dbDryBackLogs.length} logs`}>
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={dryBackChartData} margin={{ top: 10, right: 12, bottom: 0, left: 0 }}>
-                <CartesianGrid stroke="#d9e2dc" className="opacity-20" strokeDasharray="4 4" />
-                <XAxis dataKey="time" stroke="#66736b" tickLine={false} />
-                <YAxis stroke="#66736b" tickLine={false} width={36} />
-                <Tooltip />
-                <Line type="monotone" dataKey="weight" stroke="#264E36" strokeWidth={3} dot={false} />
-                {profile.hasEcmeter && (
-                  <Line type="monotone" dataKey="runoff_ec" stroke="#B8613B" strokeWidth={2} dot={false} />
-                )}
-              </LineChart>
-            </ResponsiveContainer>
-          </ChartFrame>
-        )}
-
-        {profile.hasClimateHub && (
-          <ChartFrame title="Automated Environmental Sync" value="Controller feed">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={dbEnvironmentReadings} margin={{ top: 10, right: 12, bottom: 0, left: 0 }}>
-                <CartesianGrid stroke="#d9e2dc" className="opacity-20" strokeDasharray="4 4" />
-                <XAxis dataKey="recordedAt" stroke="#66736b" tickLine={false} />
-                <YAxis stroke="#66736b" tickLine={false} width={36} />
-                <Tooltip />
-                <Area type="monotone" dataKey="vpd" stroke="#264E36" fill="#264E36" fillOpacity={0.1} strokeWidth={3} />
-                <Area type="monotone" dataKey="humidity" stroke="#4A7C59" fill="#4A7C59" fillOpacity={0.05} strokeWidth={2} />
-              </AreaChart>
-            </ResponsiveContainer>
-          </ChartFrame>
-        )}
-      </div>
-
-      {/* ACTIVE RUNNING MIX PROFILE TEXT BOX */}
-      <section className={`mt-6 rounded-lg border p-4 shadow-sm transition-colors duration-200 ${
-        reservoirDelta.isCriticalClamp ? "bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-900" : "border-[#d9e2dc] dark:border-zinc-800 bg-white dark:bg-zinc-900"
-      }`}>
-        <div className={`flex items-center gap-2 text-sm font-semibold ${reservoirDelta.isCriticalClamp ? "text-red-600 dark:text-red-400" : "text-canopy dark:text-emerald-400"}`}>
-          <Sprout aria-hidden="true" className="size-4" />
-          Active Steering Target: {activeSchedule.brand} ({activeSchedule.stage})
-        </div>
-        <p className="mt-2 text-sm leading-6 text-[#66736b] dark:text-zinc-300">
-          {effectiveEc === 0 ? (
-            <>
-              <strong>Standard Mix Mode:</strong> Add standard volume totals to your fresh {reservoirDelta.topOffGallons} gal top-off water to hit your recipe target of <span className="font-bold text-graphite dark:text-white">{activeSchedule.targetEc} EC</span>.
-            </>
-          ) : (
-            <>
-              Your recipe requires a base of <span className="font-bold text-graphite dark:text-white">{activeSchedule.targetEc} EC</span>. Given a leftover tank reading of <span className="font-bold text-graphite dark:text-white">{effectiveEc} EC</span>, mix incoming {reservoirDelta.topOffGallons} gal of top-off water to <span className={`font-bold ${reservoirDelta.isCriticalClamp ? 'text-red-600 dark:text-red-400' : 'text-clay dark:text-orange-400'}`}>{reservoirDelta.adjustedTopOffEc} EC</span>.
-            </>
           )}
-        </p>
-      </section>
 
-      <AIChatWidget
-        activeDryBack={activeDryBack}
-        reservoirDelta={reservoirDelta}
-        latestEnvironment={dbEnvironmentReadings.at(-1)}
-        latestRunoffEc={dbDryBackLogs.at(-1)?.runoff_ec}
-        activeSchedule={activeSchedule}
-        leftoverGallons={leftoverGallons}
-      />
+          <div className="bg-zinc-900/90 border border-zinc-800/80 rounded-2xl p-4 shadow-xl flex items-center gap-4">
+            <div className="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 shadow-inner">
+              <Droplets className="size-6" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <span className="text-[11px] uppercase tracking-wider font-bold text-zinc-500 block">Reservoir Refill</span>
+              <span className="text-2xl font-black text-white block mt-0.5">{reservoirDelta.topOffGallons} Gal</span>
+              <span className="text-[11px] text-zinc-400 block truncate mt-0.5">{reservoirDelta.waterPercentToAdd}% of tank capacity empty</span>
+            </div>
+          </div>
+
+          {profile.hasClimateHub && (
+            <div className="bg-zinc-900/90 border border-zinc-800/80 rounded-2xl p-4 shadow-xl flex items-center gap-4">
+              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 shadow-inner">
+                <ThermometerSun className="size-6" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <span className="text-[11px] uppercase tracking-wider font-bold text-zinc-500 block">Room Climate</span>
+                <span className="text-2xl font-black text-white block mt-0.5">{currentTemperature}°F</span>
+                <span className="text-[11px] text-zinc-400 block truncate mt-0.5">{currentHumidity}% RH • {averageVpd(dbEnvironmentReadings)} VPD</span>
+              </div>
+            </div>
+          )}
+
+          {profile.hasEcmeter && (
+            <div className="bg-zinc-900/90 border border-zinc-800/80 rounded-2xl p-4 shadow-xl flex items-center gap-4">
+              <div className="p-3 rounded-xl bg-orange-500/10 border border-orange-500/20 text-orange-400 shadow-inner">
+                <Gauge className="size-6" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <span className="text-[11px] uppercase tracking-wider font-bold text-zinc-500 block">Substrate Runoff EC</span>
+                <span className="text-2xl font-black text-white block mt-0.5">{effectiveEc.toFixed(2)}</span>
+                <span className="text-[11px] text-zinc-400 block truncate mt-0.5">{isSensorDriven ? "Inline hardware streaming" : "Manual entry log"}</span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* 🎛️ TWO-COLUMN OPERATIONAL CONTROL GRID */}
+        <div className="grid gap-6 xl:grid-cols-[1fr_1.1fr] mb-6">
+          
+          {/* COLUMN 1: ANALYTICS VAULT */}
+          <div className="space-y-6">
+            {profile.hasScales && (
+              <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 shadow-xl">
+                <div className="flex justify-between items-center mb-3">
+                  <div className="flex items-center gap-2">
+                    <TrendingUp className="size-4 text-emerald-400" />
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">Media Dryback Cycle Log</h3>
+                  </div>
+                  <span className="text-[10px] font-mono text-zinc-500">{dbDryBackLogs.length} points</span>
+                </div>
+                <div className="h-56 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={dryBackChartData} margin={{ top: 5, right: 5, bottom: 5, left: -25 }}>
+                      <CartesianGrid stroke="#1F2937" className="opacity-40" strokeDasharray="3 3" />
+                      <XAxis dataKey="time" stroke="#4B5563" fontSize={10} tickLine={false} />
+                      <YAxis stroke="#4B5563" fontSize={10} tickLine={false} />
+                      <Tooltip contentStyle={{ backgroundColor: '#111827', borderColor: '#374151', color: '#fff', fontSize: '12px' }} />
+                      <Line type="monotone" dataKey="weight" name="Weight (lbs)" stroke="#10B981" strokeWidth={2.5} dot={false} />
+                      {profile.hasEcmeter && (
+                        <Line type="monotone" dataKey="runoff_ec" name="Runoff EC" stroke="#F97316" strokeWidth={1.5} dot={false} />
+                      )}
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            )}
+
+            {profile.hasClimateHub && (
+              <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 shadow-xl">
+                <div className="flex justify-between items-center mb-3">
+                  <div className="flex items-center gap-2">
+                    <Layers className="size-4 text-cyan-400" />
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">Atmospheric Vapor Deficit ($VPD$)</h3>
+                  </div>
+                  <span className="text-[10px] font-mono text-zinc-500">Continuous feed</span>
+                </div>
+                <div className="h-56 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={dbEnvironmentReadings} margin={{ top: 5, right: 5, bottom: 5, left: -25 }}>
+                      <CartesianGrid stroke="#1F2937" className="opacity-40" strokeDasharray="3 3" />
+                      <XAxis dataKey="recordedAt" stroke="#4B5563" fontSize={10} tickLine={false} />
+                      <YAxis stroke="#4B5563" fontSize={10} tickLine={false} />
+                      <Tooltip contentStyle={{ backgroundColor: '#111827', borderColor: '#374151', color: '#fff', fontSize: '12px' }} />
+                      <Area type="monotone" dataKey="vpd" name="VPD" stroke="#06B6D4" fill="url(#colorVpd)" strokeWidth={2} />
+                      <defs>
+                        <linearGradient id="colorVpd" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#06B6D4" stopOpacity={0.15}/>
+                          <stop offset="95%" stopColor="#06B6D4" stopOpacity={0}/>
+                        </linearGradient>
+                      </defs>
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* COLUMN 2: OPERATIONS SYSTEM CONTROL CONSOLE */}
+          <div className="space-y-6">
+            
+            {/* CALCULATOR LOG CONSOLE */}
+            {profile.hasScales && (
+              <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 shadow-xl">
+                <div className="flex items-center gap-2 mb-4 border-b border-zinc-800 pb-3">
+                  <Sliders className="size-4 text-emerald-400" />
+                  <div>
+                    <h3 className="text-sm font-bold text-white">Precision Dry-Back Analytics</h3>
+                    <p className="text-[11px] text-zinc-400">Calibrate volumetric container dry targets down to single grams.</p>
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <DarkNumberField label="Container Volume (Gal)" value={containerGallons} onChange={setContainerGallons} />
+                  <DarkNumberField label="Target Saturated Weight (Lbs)" value={wetWeight} onChange={setWetWeight} />
+                  <DarkNumberField label="Target Dehydrated Weight (Lbs)" value={dryTargetWeight} onChange={setDryTargetWeight} />
+                  
+                  <div className="grid gap-1">
+                    <span className="text-xs font-bold text-zinc-400 tracking-wide">Current Target Weight</span>
+                    <input
+                      className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-sm font-semibold text-white outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/20 disabled:opacity-40 disabled:bg-zinc-900 transition-all"
+                      type="number"
+                      step="0.05"
+                      value={effectiveWeight}
+                      onChange={(e) => setCurrentWeight(Number(e.target.value))}
+                      disabled={isSensorDriven}
+                    />
+                    {isSensorDriven && <span className="text-[9px] text-emerald-400 font-bold tracking-wider mt-0.5">LOCKED TO HARDWARE SENSOR TELEMETRY</span>}
+                  </div>
+                </div>
+
+                <div className={`mt-5 rounded-xl p-4 border transition-all ${activeDryBack.isClamped ? "bg-amber-950/20 border-amber-900/50" : "bg-zinc-950/60 border-zinc-800"}`}>
+                  <div className={`flex items-center gap-2 text-xs font-bold tracking-wide uppercase ${activeDryBack.isClamped ? "text-amber-400" : "text-emerald-400"}`}>
+                    <Activity className="size-3.5" />
+                    Watering Window Forecasting Matrix
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-zinc-300">
+                    {activeDryBack.isClamped ? (
+                      "Calculations suspended due to telemetry boundary violation error. Re-verify input configurations above."
+                    ) : (
+                      <>Current root media is <span className="font-bold text-white">{activeDryBack.dryBackPercent.toFixed(1)}%</span> through dry-back cycle target. Estimated irrigation trigger in <span className="font-bold text-emerald-400 underline decoration-emerald-500/30">{activeDryBack.estimatedHoursUntilWater} hours</span>.</>
+                    )}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={isSaving || activeDryBack.isClamped}
+                  onClick={handleSaveLog}
+                  className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] font-bold text-white text-xs px-4 py-3 shadow-lg shadow-emerald-950/30 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+                >
+                  {isSaving ? "Syncing to Cloud Ledger..." : "Commit Diagnostics to Supabase"}
+                </button>
+              </div>
+            )}
+
+            {/* RESERVOIR DOSING CALCULATOR */}
+            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 shadow-xl">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 border-b border-zinc-800 pb-3">
+                <div className="flex items-center gap-2">
+                  <Droplets className="size-4 text-cyan-400" />
+                  <div>
+                    <h3 className="text-sm font-bold text-white">Dynamic Reservoir Dosing</h3>
+                    <p className="text-[11px] text-zinc-400">Top off system reservoirs while maintaining targeted chemical balances.</p>
+                  </div>
+                </div>
+                
+                {/* BRAND SCHEDULE INTERACTIVE SELECTOR */}
+                <select
+                  value={activeLineId}
+                  onChange={(e) => setActiveLineId(e.target.value)}
+                  className="text-xs font-bold rounded-lg border border-zinc-800 bg-zinc-950 p-2 outline-none text-zinc-200 cursor-pointer focus:border-cyan-500 transition-all shadow-inner"
+                >
+                  {combinedSchedules.map((s) => (
+                    <option key={s.id} value={s.id} className="bg-zinc-900 text-zinc-100">
+                      {s.brand} {s.stage ? `(${s.stage})` : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-3 mb-4">
+                <DarkNumberField label="Tank Capacity (Gal)" value={reservoirGallons} onChange={setReservoirGallons} />
+                <DarkNumberField label="Current Backlog Vol (Gal)" value={leftoverGallons} onChange={setLeftoverGallons} />
+                
+                <div className="grid gap-1">
+                  <span className="text-xs font-bold text-zinc-400 tracking-wide">Current Solution EC</span>
+                  <input
+                    className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-sm font-semibold text-white outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/20 disabled:opacity-40 disabled:bg-zinc-900 transition-all"
+                    type="number"
+                    step="0.05"
+                    value={effectiveEc}
+                    onChange={(e) => setCurrentEc(Number(e.target.value))}
+                    disabled={isSensorDriven}
+                  />
+                  {isSensorDriven && <span className="text-[9px] text-emerald-400 font-bold tracking-wider mt-0.5">LOCKED TO SENSOR</span>}
+                </div>
+              </div>
+
+              {/* NUTRIENT CONCENTRATE BREAKDOWN OUTPUTS */}
+              <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                {activeSchedule.doses.map((dose: NutrientDose, index: number) => (
+                  <div key={`${dose.product}-${index}`} className="grid gap-3 grid-cols-[1fr_80px_90px] items-center">
+                    <div className="rounded-xl border border-zinc-800 bg-zinc-950/40 text-zinc-300 px-3 py-2 text-xs truncate font-medium">
+                      {dose.product}
+                    </div>
+                    <div className="rounded-xl border border-zinc-800 bg-zinc-950/20 text-zinc-400 px-2 py-2 text-xs font-mono text-center">
+                      {dose.mlPerGallon} mL/g
+                    </div>
+                    <div className={`rounded-xl border px-3 py-2 text-xs font-black font-mono text-center transition-all ${
+                      reservoirDelta.isCriticalClamp 
+                        ? "bg-red-950/30 border-red-900/50 text-red-400 shadow-sm" 
+                        : "bg-zinc-950 text-orange-400 border-zinc-800"
+                    }`}>
+                      {reservoirDelta.nutrientsToAdd[index]?.totalMl ?? 0} mL
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        {/* BOTTOM REAL-TIME FACILITY STEERING DIAGNOSTICS MATRICES */}
+        <footer className={`rounded-2xl border p-5 shadow-xl transition-all duration-300 ${
+          reservoirDelta.isCriticalClamp ? "bg-red-950/20 border-red-900/60" : "border-zinc-800 bg-zinc-900/80"
+        }`}>
+          <div className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider ${reservoirDelta.isCriticalClamp ? "text-red-400" : "text-emerald-400"}`}>
+            <Sprout className="size-4" />
+            Dynamic Output Targets Matrix • {activeSchedule.brand} ({activeSchedule.stage})
+          </div>
+          <p className="mt-2.5 text-xs leading-relaxed text-zinc-300 font-medium">
+            {effectiveEc === 0 ? (
+              <>
+                <span className="text-white font-bold">Standard Delivery Protocol:</span> Mix base concentrate solutions straight into fresh top-off water volumes to lock down recipe values at <span className="font-extrabold text-white bg-zinc-950 px-1.5 py-0.5 rounded border border-zinc-800">{activeSchedule.targetEc} EC</span>.
+              </>
+            ) : (
+              <>
+                Your targeted system parameters dictate an ambient base blueprint target of <span className="text-white font-bold">{activeSchedule.targetEc} EC</span>. Accounting for residual solution metrics (<span className="text-white font-mono font-bold">{effectiveEc} EC</span>), input volume should be target blended directly to <span className={`font-black font-mono bg-zinc-950 px-1.5 py-0.5 rounded border ${reservoirDelta.isCriticalClamp ? 'text-red-400 border-red-900' : 'text-orange-400 border-zinc-800'}`}>{reservoirDelta.adjustedTopOffEc} EC</span>.
+              </>
+            )}
+          </p>
+        </footer>
+
+        {/* COMPREHENSIVE CONTEXT INTERACTIVE DATA DOCK PANEL */}
+        <AIChatWidget
+          activeDryBack={activeDryBack}
+          reservoirDelta={reservoirDelta}
+          latestEnvironment={dbEnvironmentReadings.at(-1)}
+          latestRunoffEc={dbDryBackLogs.at(-1)?.runoff_ec}
+          activeSchedule={activeSchedule}
+          leftoverGallons={leftoverGallons}
+        />
+      </div>
     </AppShell>
   );
 }
 
-type NumberFieldProps = {
+// PREMIUM LOCALIZED NUMBER FIELD COMPONENT
+type DarkNumberFieldProps = {
   label: string;
   value: number;
   onChange: (value: number) => void;
-  disabled?: boolean;
 };
 
-function NumberField({ label, value, onChange, disabled }: NumberFieldProps) {
+function DarkNumberField({ label, value, onChange }: DarkNumberFieldProps) {
   return (
-    <label className="grid gap-1 text-sm font-medium text-[#526059] dark:text-zinc-200">
+    <label className="grid gap-1 text-xs font-bold text-zinc-400 tracking-wide">
       {label}
-      <NumberInput ariaLabel={label} value={value} onChange={onChange} disabled={disabled} />
+      <input
+        className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-sm font-semibold text-white outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/20 transition-all"
+        min={0}
+        step="0.05"
+        type="number"
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+      />
     </label>
-  );
-}
-
-type NumberInputProps = {
-  ariaLabel: string;
-  value: number;
-  onChange: (value: number) => void;
-  disabled?: boolean;
-};
-
-function NumberInput({ ariaLabel, value, onChange, disabled }: NumberInputProps) {
-  return (
-    <input
-      aria-label={ariaLabel}
-      className="w-full rounded-md border border-[#cad6cf] dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-sm outline-none focus:border-canopy text-slate-900 dark:text-zinc-100 transition-colors duration-200 disabled:opacity-50 disabled:bg-slate-50 dark:disabled:bg-zinc-900"
-      min={0}
-      step="0.05"
-      type="number"
-      value={value}
-      onChange={(event) => onChange(Number(event.target.value))}
-      disabled={disabled}
-    />
   );
 }

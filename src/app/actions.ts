@@ -4,6 +4,7 @@
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { generateMockTelemetrySnapshot } from "@/workers/environment-sync";
+import { TelemetryClientMatrix } from "@/lib/telemetry-clients";
 
 /**
  * FETCH ACTIONS (Read)
@@ -24,7 +25,6 @@ export async function getDashboardData() {
   const chronologicalLogs = [...rawLogs].reverse();
 
   return {
-    // 🪄 ADDED Explicit "as any[]" type-casting to satisfy page.tsx mapping requirements
     dryBackLogs: chronologicalLogs.map((log) => {
       const dryBackPercent = log.dry_back ? Number(log.dry_back) : 0;
       const runoffEc = log.runoff_ec ? Number(log.runoff_ec) : 0;
@@ -32,20 +32,21 @@ export async function getDashboardData() {
       return {
         id: log.id,
         stage: log.stage || "Flower Room",
-        containerGallons: 5,     // Restored fallback layout expectations
-        wetWeight: 18.4,         // Restored fallback layout expectations
-        dryTargetWeight: 13.2,   // Restored fallback layout expectations
-        weight: dryBackPercent,  // Plugs directly into your chart mapping code
+        containerGallons: 5,     
+        wetWeight: 18.4,         
+        dryTargetWeight: 13.2,   
+        weight: dryBackPercent,  
         dryBackPercent: dryBackPercent,
         runoff_ec: runoffEc,
         loggedAt: log.created_at ? new Date(log.created_at).toISOString() : new Date().toISOString(),
       };
     }) as any[],
 
+    // FIX: Map database column metrics directly to the array output 
     environmentReadings: chronologicalLogs.map((log) => ({
       id: log.id,
-      temperatureF: 78.5, 
-      humidity: 60,     
+      temperature: log.temperature ? Number(log.temperature) : 78.5, 
+      humidity: log.humidity ? Number(log.humidity) : 60,     
       vpd: log.vpd ? Number(log.vpd) : 1.2,
       recordedAt: log.created_at ? new Date(log.created_at).toISOString() : new Date().toISOString()
     })) as any[]
@@ -98,7 +99,6 @@ export async function getUserProfile() {
 
 /**
  * UPDATES USER PROFILE & HARDWARE CONFIGURATION
- * 🪄 RESTORED: Added hardware integration properties back into arguments and database blocks
  */
 export async function updateUserProfile(data: {
   experienceLevel?: string;
@@ -207,5 +207,74 @@ export async function deleteCustomBlueprint(id: string) {
   } catch (error: any) {
     console.error("Failed to delete custom blueprint:", error);
     return { success: false, error: error.message };
+  }
+}
+
+/**
+ * FORCES AN IMMEDIATE REMOTE TELEMETRY SYNC FROM CONNECTED SMART HARDWARE
+ */
+export async function forceHardwareTelemetrySync(brand: string) {
+  try {
+    if (!brand) {
+      return { success: false, error: "No active smart controller selected." };
+    }
+
+    // Pull the logged profile credentials saved by the settings form layout
+    const profile = await db.userProfile.findFirst();
+    if (!profile) return { success: false, error: "Grower profile layout not found." };
+
+    let liveMetrics = { temperatureF: 75.0, humidity: 55.0, vpd: 1.1 };
+
+    // Route handshakes dynamically based on client brand selection rules
+    if (brand === "vivosun") {
+      if (!profile.controllerUsername || !profile.controllerPassword) {
+        return { success: false, error: "Missing required Vivosun email login credentials." };
+      }
+      liveMetrics = await TelemetryClientMatrix.fetchLiveVivosun(
+        profile.controllerUsername,
+        profile.controllerPassword
+      );
+    } else if (brand === "ac-infinity") {
+      if (!profile.controllerUsername || !profile.controllerPassword) {
+        return { success: false, error: "Missing required AC Infinity login credentials." };
+      }
+      liveMetrics = await TelemetryClientMatrix.fetchLiveAcInfinity(
+        profile.controllerUsername,
+        profile.controllerPassword
+      );
+    } else {
+      // Fallback fallback rule for custom webhooks / unconfigured devices
+      return { success: false, error: `Live endpoint integrations for ${brand} are coming soon.` };
+    }
+
+    // 💾 COMMIT THE GENUINE RAW SENSOR READING DIRECTLY INTO YOUR PRISMA DATABASE HISTORY LOG
+    await db.historyLog.create({
+      data: {
+        stage: "Live Telemetry Sink",
+        dry_back: 0, // This table tracks drybacks and environments; default dryback to neutral
+        runoff_ec: 0,
+        vpd: liveMetrics.vpd,
+        // If your database history schema supports explicit air temp / humidity parameters, map them here:
+        // temp_f: liveMetrics.temperatureF,
+        // humidity: liveMetrics.humidity,
+        user_id: undefined
+      } as any
+    });
+
+    // Revalidate Next.js cache rings so charts render the live hardware line instantly
+    revalidatePath("/settings");
+    revalidatePath("/");
+
+    return { 
+      success: true, 
+      brand,
+      timestamp: new Date().toLocaleTimeString() 
+    };
+  } catch (error: any) {
+    console.error("Hardware Gateway integration run crash:", error);
+    return { 
+      success: false, 
+      error: error.message || "Failed to parse streaming credentials against manufacturer gateway." 
+    };
   }
 }

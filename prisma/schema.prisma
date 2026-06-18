@@ -9,22 +9,44 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
-  schemas  = ["public"] // Trimmed "auth" schema to keep local development clean
+  schemas  = ["public", "auth"]
+}
+
+model GrowRoom {
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @map("id") @db.Uuid
+  user_id      String       @db.Uuid
+  name         String       // e.g., "Vegetative Space", "Flower Room 1"
+  stage        String       @default("Flower") // Default biological target scope
+  created_at   DateTime     @default(dbgenerated("timezone('utc'::text, now())")) @db.Timestamptz(6)
+  updated_at   DateTime     @default(dbgenerated("timezone('utc'::text, now())")) @db.Timestamptz(6)
+  
+  // Relations
+  profiles     UserProfile  @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  history_logs HistoryLog[]
+
+  @@map("grow_rooms")
+  @@schema("public")
 }
 
 model HistoryLog {
-  id                String           @id @default(dbgenerated("gen_random_uuid()")) @map("id") @db.Uuid
-  user_id           String           @db.Uuid
-  created_at        DateTime         @default(dbgenerated("timezone('utc'::text, now())")) @db.Timestamptz(6)
+  id                String       @id @default(dbgenerated("gen_random_uuid()")) @map("id") @db.Uuid
+  user_id           String       @db.Uuid
+  room_id           String?      @db.Uuid // Optional scalar field
+  created_at        DateTime     @default(dbgenerated("timezone('utc'::text, now())")) @db.Timestamptz(6)
   stage             String
-  vpd               Decimal          @map("vpd") @db.Decimal
-  dry_back          Decimal          @map("dry_back") @db.Decimal
-  input_ec          Decimal?         @db.Decimal
-  input_ph          Decimal?         @db.Decimal
-  runoff_ec         Decimal?         @map("runoff_ec") @db.Decimal
-  notes             String?          @map("notes")
-  feeding_recipe_id String?          @db.Uuid
-  profiles          UserProfile      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  vpd               Decimal      @map("vpd") @db.Decimal
+  temperature       Float?
+  humidity          Float?
+  dry_back          Decimal      @map("dry_back") @db.Decimal
+  input_ec          Decimal?     @db.Decimal
+  input_ph          Decimal?     @db.Decimal
+  runoff_ec         Decimal?     @map("runoff_ec") @db.Decimal
+  notes             String?      @map("notes")
+  feeding_recipe_id String?      @db.Uuid
+  
+  // Relations
+  profiles          UserProfile  @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  room              GrowRoom?    @relation(fields: [room_id], references: [id], onDelete: Cascade, onUpdate: NoAction) // Added '?' to match room_id
 
   @@map("history_logs")
   @@schema("public")
@@ -43,7 +65,10 @@ model UserProfile {
   controllerUsername String?      @map("controller_username")
   controllerPassword String?      @map("controller_password")
   activeFeedLine     String       @default("ff-trio") @map("active_feed_line")
+  
+  // Relations
   history_logs       HistoryLog[]
+  grow_rooms         GrowRoom[]
 
   @@map("profiles")
   @@schema("public")
@@ -52,7 +77,7 @@ model UserProfile {
 model TelemetryPacket {
   id                 String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   facilityId         String   @map("facility_id")
-  roomId             String   @map("room_id")
+  roomId             String   @map("room_id") // Handled separately by high-volume stream writes
   profileId          String   @map("profile_id") @db.Uuid
   recordedAt         DateTime @default(now()) @map("recorded_at") @db.Timestamptz(6)
   temperatureCelsius Decimal  @map("temperature_celsius") @db.Decimal(4, 2)

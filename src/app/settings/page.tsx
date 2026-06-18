@@ -11,53 +11,137 @@ import {
   Plus,
   X,
   Save,
-  Trash2
+  Trash2,
+  Cpu,
+  Key,
+  User,
+  Lock,
+  Radio,
+  CheckCircle2
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { SectionPanel } from "@/components/layout/SectionPanel";
 import { commercialFeedSchedules } from "@/lib/cultivation";
-// FIXED: Added getUserProfile and updateUserProfile to your action module destinations map!
 import { 
   getCustomBlueprints, 
   saveOrUpdateBlueprint, 
   deleteCustomBlueprint, 
   getUserProfile, 
-  updateUserProfile 
+  updateUserProfile,
+  forceHardwareTelemetrySync
 } from "@/app/actions";
 
 export default function SettingsPage() {
-  const [activeTab, setActiveTab] = useState("nutrients");
+  const [activeTab, setActiveTab] = useState("hardware");
   const [loading, setLoading] = useState(true);
+  const [savingHardware, setSavingHardware] = useState(false);
   const [customSchedules, setCustomSchedules] = useState<any[]>([]);
   const [editingSchedule, setEditingSchedule] = useState<any | null>(null);
   const [activeFeedLine, setActiveFeedLine] = useState("fox-farm-soil-veg");
 
-  // 1. DATA MERGING ENGINE: Combine hardcoded defaults with DB overrides
-  const loadBlueprints = useCallback(async () => {
+  // --- HARDWARE TELEMETRY INTEGRATION STATE ---
+  const [hasClimateHub, setHasClimateHub] = useState(false);
+  const [controllerBrand, setControllerBrand] = useState("");
+  const [controllerToken, setControllerToken] = useState("");
+  const [controllerUsername, setControllerUsername] = useState("");
+  const [controllerPassword, setControllerPassword] = useState("");
+
+  // 🌍 COMPREHENSIVE CONSUMER & COMMERCIAL HARDWARE ECOSYSTEMS
+  const hardwareBrands = [
+    { id: "vivosun", name: "Vivosun Smart Hub", authType: "credentials", description: "Sync environment data directly from your Vivosun App cloud profile." },
+    { id: "ac-infinity", name: "AC Infinity UIS", authType: "credentials", description: "Connect Controller 69/76 parameters using your standard UIS app credentials." },
+    { id: "mars-hydro", name: "Mars Hydro iHub", authType: "credentials", description: "Stream ambient data lines from your Mars Hydro smart power strips and devices." },
+    { id: "spiderfarmer", name: "SpiderFarmer Ecosystem", authType: "token", description: "Link local open-source and enterprise agricultural hardware nodes." },
+    { id: "pulse", name: "Pulse Labs One/Pro", authType: "token", description: "Stream live ambient sensor metrics directly using continuous API developer keys." },
+    { id: "trolmaster", name: "TrolMaster Hydro-X", authType: "token", description: "Connect via direct OpenAPI application cluster registration tokens." },
+    { id: "custom-hub", name: "Custom DIY / Webhook Hub", authType: "token", description: "Inject JSON data streams directly via local network webhook triggers." }
+  ];
+
+  const loadProfileAndBlueprints = useCallback(async () => {
     setLoading(true);
     try {
       const dbBlueprints = await getCustomBlueprints();
       setCustomSchedules(dbBlueprints || []);
+      
       const profile = await getUserProfile();
-      if (profile?.activeFeedLine) {
-        setActiveFeedLine(profile.activeFeedLine);
+      if (profile) {
+        if (profile.activeFeedLine) setActiveFeedLine(profile.activeFeedLine);
+        
+        setHasClimateHub(!!profile.hasClimateHub);
+        setControllerBrand(profile.controllerBrand || "");
+        setControllerToken(profile.controllerToken || "");
+        setControllerUsername(profile.controllerUsername || "");
+        setControllerPassword(profile.controllerPassword || "");
       }
     } catch (err) {
-      console.error("Failed to sync database blueprints array:", err);
+      console.error("Failed to sync profile configuration maps:", err);
     } finally {
       setLoading(false);
     }
   }, []);
 
+  useEffect(() => {
+    loadProfileAndBlueprints();
+  }, [loadProfileAndBlueprints]);
+
   async function handleSetActiveLine(id: string, event: React.MouseEvent) {
-    event.stopPropagation(); // Avoid triggering editor drawer frames
+    event.stopPropagation();
     setActiveFeedLine(id);
     await updateUserProfile({ activeFeedLine: id });
   }
 
-  useEffect(() => {
-    loadBlueprints();
-  }, [loadBlueprints]);
+// --- HARDWARE WRITE ACTION CONTROLLER ---
+async function handleSaveHardwareSettings(e: React.FormEvent) {
+  e.preventDefault();
+  setSavingHardware(true);
+  try {
+    const isBrandMapped = controllerBrand.trim() !== "";
+    
+    await updateUserProfile({
+      hasClimateHub: isBrandMapped,
+      controllerBrand: isBrandMapped ? controllerBrand : "",
+      controllerToken: isBrandMapped ? controllerToken : "",
+      controllerUsername: isBrandMapped ? controllerUsername : "",
+      controllerPassword: isBrandMapped ? controllerPassword : ""
+    });
+    
+    // Force state variables to match saved data exactly
+    setHasClimateHub(isBrandMapped);
+    
+    if (isBrandMapped) {
+      alert(`Success! Handshake rule established for ${hardwareBrands.find(b => b.id === controllerBrand)?.name}.`);
+    } else {
+      alert("Hardware integration cleared successfully.");
+    }
+    
+    await loadProfileAndBlueprints();
+  } catch (err) {
+    console.error("Failed to save remote device tokens:", err);
+    alert("Could not update telemetry connection rules.");
+  } finally {
+    setSavingHardware(false);
+  }
+}
+
+// --- MANUAL TELEMETRY PULL FUNCTION ---
+const [syncingNow, setSyncingNow] = useState(false);
+async function handleManualHardwarePull() {
+  setSyncingNow(true);
+  try {
+    const result = await forceHardwareTelemetrySync(controllerBrand);
+    if (result.success) {
+      alert(`⚡ Sync Complete! Pulled fresh climate data from your ${hardwareBrands.find(b => b.id === controllerBrand)?.name || 'device'} gateway at ${result.timestamp}. Check your main dashboard room chart!`);
+      // Reload parameters cleanly to show live changes
+      await loadProfileAndBlueprints();
+    } else {
+      alert(`Sync Failure: ${result.error}`);
+    }
+  } catch (err) {
+    alert("Failed to reach data gateway pipelines.");
+  } finally {
+    setSyncingNow(false);
+  }
+}
 
   const allSchedules = [
     ...commercialFeedSchedules.map(s => {
@@ -83,7 +167,6 @@ export default function SettingsPage() {
       }))
   ];
 
-  // 2. INITIALIZE EMPTY CUSTOM BLUEPRINT RECIPE STATE
   function handleInitCreate() {
     setEditingSchedule({
       id: `custom-${crypto.randomUUID()}`,
@@ -98,7 +181,6 @@ export default function SettingsPage() {
     });
   }
 
-  // 3. SAVING LOGIC
   async function handleSave() {
     if (!editingSchedule) return;
     if (!editingSchedule.brand.trim()) {
@@ -116,24 +198,25 @@ export default function SettingsPage() {
 
     if (result.success) {
       setEditingSchedule(null);
-      loadBlueprints();
+      loadProfileAndBlueprints();
     } else {
       alert("Failed to sync recipe to cloud.");
     }
   }
 
-  // 4. DELETING LOGIC
   async function handleDelete(id: string) {
     if (!confirm("Are you absolutely sure you want to delete this custom nutrient profile? This change will immediately affect dashboard execution targets.")) return;
     
     const result = await deleteCustomBlueprint(id);
     if (result.success) {
       setEditingSchedule(null);
-      loadBlueprints();
+      loadProfileAndBlueprints();
     } else {
       alert(`Deletion failure: ${result.error || "Could not clear record."}`);
     }
   }
+
+  const selectedBrandConfig = hardwareBrands.find(b => b.id === controllerBrand);
 
   return (
     <AppShell>
@@ -166,17 +249,206 @@ export default function SettingsPage() {
           </nav>
         </div>
 
+        {/* ======================================================= */}
+        {/* HARDWARE CONNECTIONS VIEW PANEL                         */}
+        {/* ======================================================= */}
+        {activeTab === "hardware" && (
+          <div className="space-y-6 animate-in fade-in duration-200">
+            <SectionPanel 
+              title="Environmental & Sensor Telemetry Hub" 
+              subtitle="Link automated climate hardware ecosystems to parse live ambient metrics directly into analytics tracking arrays."
+            >
+              {loading ? (
+                <div className="text-sm font-medium text-slate-400 py-12 text-center animate-pulse">
+                  Querying facility hardware mapping profiles...
+                </div>
+              ) : (
+                <form onSubmit={handleSaveHardwareSettings} className="space-y-8">
+                  
+{/* LIVE HARDWARE INTEGRATION STATUS COMPONENT */}
+<div className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all ${
+       controllerBrand 
+         ? "bg-emerald-50/50 dark:bg-emerald-950/10 border-emerald-200 dark:border-emerald-900/40" 
+         : "bg-slate-50 dark:bg-zinc-900/40 border-slate-200 dark:border-zinc-800"
+     }`}>
+       <div className="flex items-center gap-3">
+         <div className={`p-2.5 rounded-lg border shrink-0 ${
+           controllerBrand 
+             ? "bg-emerald-500 text-white border-emerald-400" 
+             : "bg-slate-200 dark:bg-zinc-800 text-slate-400 dark:text-zinc-500 border-transparent"
+         }`}>
+           <Radio className={`size-5 ${controllerBrand ? "animate-pulse" : ""}`} />
+         </div>
+         <div>
+           <h4 className="text-sm font-bold text-slate-900 dark:text-zinc-100">
+             {controllerBrand ? `${hardwareBrands.find(b => b.id === controllerBrand)?.name} Active` : "No Hardware Channels Mapped"}
+           </h4>
+           <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+             {controllerBrand 
+               ? `Receiving continuous aggregated data packets from your verified ${hardwareBrands.find(b => b.id === controllerBrand)?.name} profile layout.` 
+               : "System execution currently running using standard manual ambient condition charting."
+             }
+           </p>
+         </div>
+       </div>
+       
+       {/* DYNAMIC ACTION TRIGGER AND STATUS PILL GRID */}
+       <div className="flex items-center gap-2 self-end sm:self-auto">
+         {controllerBrand && (
+           <>
+             <button
+               type="button"
+               onClick={handleManualHardwarePull}
+               disabled={syncingNow}
+               className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-zinc-200 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 px-3 py-1.5 rounded-md border border-slate-200 dark:border-zinc-800 shadow-sm transition-all cursor-pointer disabled:opacity-50"
+             >
+               <Cpu className={`size-3.5 ${syncingNow ? "animate-spin" : ""}`} />
+               {syncingNow ? "Pulling Stream..." : "Sync Device Now"}
+             </button>
+             
+             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-100/60 dark:bg-emerald-950/40 px-2.5 py-1.5 rounded-full border border-emerald-200/40 shrink-0">
+               <span className="size-2 rounded-full bg-emerald-500 animate-ping" />
+               Connected
+             </span>
+           </>
+         )}
+       </div>
+     </div>
+
+                  {/* STEP 1: SELECT HARDWARE SMART PLATFORM */}
+                  <div className="space-y-3">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500 flex items-center gap-1.5">
+                      <Cpu className="size-3.5 text-canopy dark:text-emerald-400" /> Step 1: Select Your Smart Controller Ecosystem
+                    </label>
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                      {hardwareBrands.map((brand) => {
+                        const isSelected = controllerBrand === brand.id;
+                        return (
+                          <div
+                            key={brand.id}
+                            onClick={() => {
+                              setControllerBrand(controllerBrand === brand.id ? "" : brand.id);
+                              setControllerToken("");
+                              setControllerUsername("");
+                              setControllerPassword("");
+                            }}
+                            className={`p-4 rounded-xl border bg-white dark:bg-zinc-900 shadow-sm flex flex-col justify-between space-y-3 cursor-pointer select-none transition-all hover:border-canopy dark:hover:border-emerald-500 ${
+                              isSelected 
+                                ? "border-emerald-500 dark:border-emerald-500 ring-2 ring-emerald-500/10" 
+                                : "border-slate-200 dark:border-zinc-800"
+                            }`}
+                          >
+                            <div className="flex items-start justify-between">
+                              <h3 className="font-bold text-sm text-slate-900 dark:text-zinc-100">{brand.name}</h3>
+                              <div className={`size-4 rounded-full border flex items-center justify-center text-white shrink-0 ${
+                                isSelected ? "bg-emerald-500 border-emerald-500" : "border-slate-300 dark:border-zinc-700"
+                              }`}>
+                                {isSelected && <span className="text-[10px]">✓</span>}
+                              </div>
+                            </div>
+                            <p className="text-xs text-slate-400 dark:text-zinc-500 leading-normal">{brand.description}</p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* STEP 2: RENDER REQUIRED HANDSHAKE INPUT FIELDS DYNAMICALLY */}
+                  {controllerBrand && selectedBrandConfig && (
+                    <div className="space-y-4 p-5 bg-slate-50 dark:bg-zinc-950/40 rounded-xl border border-slate-200 dark:border-zinc-800 animate-in slide-in-from-top-2 duration-200">
+                      <div>
+                        <h4 className="text-sm font-bold text-slate-950 dark:text-zinc-200 flex items-center gap-1.5">
+                          <Key className="size-4 text-canopy dark:text-emerald-400" /> Step 2: Authenticate Live Stream Integration
+                        </h4>
+                        <p className="text-xs text-slate-400 dark:text-zinc-500 mt-0.5">
+                          {selectedBrandConfig.authType === "token" 
+                            ? "Input your direct API access key or developer webhook string below." 
+                            : `Enter the account details associated with your mobile ${selectedBrandConfig.name} application.`
+                          }
+                        </p>
+                      </div>
+
+                      <div className="grid gap-4 md:grid-cols-2 max-w-xl pt-2">
+                        {selectedBrandConfig.authType === "token" ? (
+                          <div className="space-y-1.5 col-span-2">
+                            <label className="text-xs font-bold uppercase text-slate-400 dark:text-zinc-500">Secure Access Key / Token String</label>
+                            <div className="relative">
+                              <Key className="absolute left-3 top-2.5 size-4 text-slate-400" />
+                              <input 
+                                type="password"
+                                placeholder="sk_live_app_token..."
+                                value={controllerToken}
+                                onChange={(e) => setControllerToken(e.target.value)}
+                                className="w-full rounded-md border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 py-2 pl-9 pr-3 text-sm outline-none focus:border-canopy text-slate-900 dark:text-zinc-100"
+                                required
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="space-y-1.5 col-span-2 sm:col-span-1">
+                              <label className="text-xs font-bold uppercase text-slate-400 dark:text-zinc-500">App Login Email / Username</label>
+                              <div className="relative">
+                                <User className="absolute left-3 top-2.5 size-4 text-slate-400" />
+                                <input 
+                                  type="text"
+                                  placeholder="grower@room1.com"
+                                  value={controllerUsername}
+                                  onChange={(e) => setControllerUsername(e.target.value)}
+                                  className="w-full rounded-md border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 py-2 pl-9 pr-3 text-sm outline-none focus:border-canopy text-slate-900 dark:text-zinc-100"
+                                  required
+                                />
+                              </div>
+                            </div>
+                            <div className="space-y-1.5 col-span-2 sm:col-span-1">
+                              <label className="text-xs font-bold uppercase text-slate-400 dark:text-zinc-500">App Connection Password</label>
+                              <div className="relative">
+                                <Lock className="absolute left-3 top-2.5 size-4 text-slate-400" />
+                                <input 
+                                  type="password"
+                                  placeholder="••••••••"
+                                  value={controllerPassword}
+                                  onChange={(e) => setControllerPassword(e.target.value)}
+                                  className="w-full rounded-md border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 py-2 pl-9 pr-3 text-sm outline-none focus:border-canopy text-slate-900 dark:text-zinc-100"
+                                  required
+                                />
+                              </div>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* FORM TRIGGER ROW SUBMIT */}
+                  <div className="pt-4 border-t border-slate-200 dark:border-zinc-800 flex justify-end">
+                    <button
+                      type="submit"
+                      disabled={savingHardware}
+                      className="bg-canopy dark:bg-emerald-600 text-white px-5 py-2.5 rounded-md font-bold text-sm flex items-center justify-center gap-2 hover:opacity-90 shadow-md transition-all cursor-pointer disabled:opacity-50"
+                    >
+                      <Save className="size-4" /> 
+                      {savingHardware ? "Configuring Stream channels..." : "Save Hardware Configuration"}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </SectionPanel>
+          </div>
+        )}
+
+        {/* ======================================================= */}
+        {/* NUTRIENT FEED LIBRARY VIEW PANEL                        */}
+        {/* ======================================================= */}
         {activeTab === "nutrients" && (
-          <div className="space-y-6">
+          <div className="space-y-6 animate-in fade-in duration-200">
             <SectionPanel title="Master Recipe Formulations" subtitle="Modify targets and concentrations across your available brand schedules.">
-              
               {loading ? (
                 <div className="text-sm font-medium text-slate-400 py-12 text-center animate-pulse">
                   Querying master cloud ledger schemas...
                 </div>
               ) : (
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                  {/* ➕ DASHED CREATE LINE INSERTER BOX CARD */}
                   <button
                     type="button"
                     onClick={handleInitCreate}
@@ -189,7 +461,6 @@ export default function SettingsPage() {
                     <span className="text-xs text-slate-400 dark:text-zinc-500 mt-1 max-w-[180px]">Deploy fresh localized brand formulations</span>
                   </button>
 
-                  {/* MASTER RENDER MATRIX LOOP */}
                   {allSchedules.map((schedule) => {
                     const isCurrentlyActive = activeFeedLine === schedule.id;
                     return (
@@ -210,7 +481,6 @@ export default function SettingsPage() {
                             {schedule.isCustom ? "Custom" : "System Preset"}
                           </span>
                           
-                          {/* ACTIVE STATUS TOGGLE BADGE LINK ANCHOR */}
                           <button
                             type="button"
                             onClick={(e) => handleSetActiveLine(schedule.id, e)}
@@ -241,7 +511,6 @@ export default function SettingsPage() {
                           </div>
                         </div>
 
-                        {/* ACTION FOOTER ROW WITH INLINE QUICK-DELETE */}
                         <div className="pt-3 border-t border-slate-100 dark:border-zinc-800 flex items-center gap-2">
                           <button 
                             type="button"
@@ -259,7 +528,6 @@ export default function SettingsPage() {
                                 handleDelete(schedule.id);
                               }}
                               className="p-1.5 rounded-md border border-slate-200 dark:border-zinc-800 text-slate-400 dark:text-zinc-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-all cursor-pointer"
-                              title="Delete Custom Recipe"
                             >
                               <Trash2 className="size-4" />
                             </button>
@@ -268,7 +536,6 @@ export default function SettingsPage() {
                               type="button"
                               disabled
                               className="p-1.5 rounded-md text-slate-300 dark:text-zinc-700 cursor-not-allowed opacity-50"
-                              title="System presets cannot be deleted"
                             >
                               <Trash2 className="size-4" />
                             </button>
@@ -300,7 +567,6 @@ export default function SettingsPage() {
               </div>
 
               <div className="flex-1 overflow-y-auto p-6 space-y-6">
-                {/* BRAND & STAGE FORM INPUT META WRAPPER */}
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1 col-span-2 sm:col-span-1">
                     <label className="text-xs font-bold uppercase text-slate-400 dark:text-zinc-400">Brand / Line Name</label>
@@ -333,7 +599,6 @@ export default function SettingsPage() {
                   </div>
                 </div>
 
-                {/* DOSES LIST */}
                 <div className="space-y-3">
                   <label className="text-xs font-bold uppercase text-slate-400 dark:text-zinc-400">Nutrient Components (mL/gal)</label>
                   {editingSchedule.doses?.map((dose: any, idx: number) => (
@@ -379,7 +644,6 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              {/* ACTION FOOTER BAR */}
               <div className="p-6 border-t border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900/50 flex items-center justify-between gap-3">
                 {editingSchedule.isCustom ? (
                   <button
