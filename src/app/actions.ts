@@ -76,7 +76,6 @@ export async function addDryBackLog(data: {
 /**
  * PULLS LOGGED PROFILE TO FILTER UI ELEMENTS
  */
-// Inside getUserProfile: Ensure the engine is loading it cleanly
 export async function getUserProfile() {
   try {
     let profile = await db.userProfile.findFirst();
@@ -95,9 +94,10 @@ export async function updateUserProfile(data: {
   activeFeedLine?: string;
 }) {
   const current = await db.userProfile.findFirst();
+  let updated;
 
   if (current) {
-    return await db.userProfile.update({
+    updated = await db.userProfile.update({
       where: { id: current.id },
       data: {
         experienceLevel: data.experienceLevel,
@@ -108,7 +108,7 @@ export async function updateUserProfile(data: {
       } as any 
     });
   } else {
-    return await db.userProfile.create({
+    updated = await db.userProfile.create({
       data: {
         experienceLevel: data.experienceLevel ?? "Beginner",
         hasEcmeter: data.hasEcmeter ?? false,
@@ -117,5 +117,72 @@ export async function updateUserProfile(data: {
         activeFeedLine: data.activeFeedLine ?? "ff-trio"
       } as any
     });
+  }
+
+  // FIXED: Shifted inside the closing functional block scope bounds 
+  revalidatePath("/settings");
+  revalidatePath("/");
+  return updated;
+}
+
+/**
+ * NUTRIENT BLUEPRINT MANAGEMENT (Direct SQL Layer for custom overrides)
+ */
+export async function getCustomBlueprints() {
+  try {
+    // Falls back to direct query syntax to ensure it reads tables generated from raw SQL migration
+    const blueprints = await db.$queryRaw<any[]>`
+      SELECT id, brand, stage, target_ec::float as target_ec, doses_json, is_custom 
+      FROM public.feed_blueprints 
+      ORDER BY brand ASC, stage ASC
+    `;
+    return blueprints || [];
+  } catch (error) {
+    console.error("Failed to query blueprints table:", error);
+    return [];
+  }
+}
+
+export async function saveOrUpdateBlueprint(blueprint: {
+  id: string;
+  brand: string;
+  stage: string;
+  target_ec: number;
+  doses_json: any;
+}) {
+  try {
+    const serializedDoses = JSON.stringify(blueprint.doses_json);
+    
+    await db.$executeRaw`
+      INSERT INTO public.feed_blueprints (id, brand, stage, target_ec, doses_json, is_custom)
+      VALUES (${blueprint.id}, ${blueprint.brand}, ${blueprint.stage}, ${blueprint.target_ec}, ${serializedDoses}::jsonb, true)
+      ON CONFLICT (id) DO UPDATE 
+      SET brand = ${blueprint.brand}, 
+          stage = ${blueprint.stage}, 
+          target_ec = ${blueprint.target_ec}, 
+          doses_json = ${serializedDoses}::jsonb,
+          is_custom = true
+    `;
+    
+    revalidatePath("/settings");
+    revalidatePath("/");
+    return { success: true };
+  } catch (error: any) {
+    console.error("Failed to save/update blueprint record:", error);
+    return { success: false, error: error.message };
+  }
+}
+
+export async function deleteCustomBlueprint(id: string) {
+  try {
+    await db.$executeRaw`
+      DELETE FROM public.feed_blueprints 
+      WHERE id = ${id} AND is_custom = true
+    `;
+    revalidatePath("/settings");
+    return { success: true };
+  } catch (error: any) {
+    console.error("Failed to delete custom blueprint:", error);
+    return { success: false, error: error.message };
   }
 }

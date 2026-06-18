@@ -1,0 +1,12 @@
+{
+    "deno.enable": false,
+    "deno.lint": false,
+    "deno.unstable": false,
+    "defaultProfile.osx": "zsh",
+    "[typescript]": {
+      "editor.defaultFormatter": "vscode.typescript-language-features"
+    },
+    "deno.enablePaths": [
+      "supabase/functions"
+    ]
+  }

@@ -1,4 +1,4 @@
-// 1. DATA TYPE DEFINITIONS (UI-Synced)
+// 1. DATA TYPE DEFINITIONS (UI-Synced) - UPDATED
 export type DryBackLog = {
   id: string;
   cultivar: string;
@@ -29,15 +29,17 @@ export type ReservoirInput = {
   reservoirGallons: number;
   leftoverGallons: number;
   doses: NutrientDose[];
-  currentEc?: number; // 👈 New: Sensor reading from existing tank solution
-  targetEc?: number;  // 👈 New: Desired strength target
+  currentEc?: number;
+  targetEc?: number; 
 };
 
 export type ReservoirDelta = {
   topOffGallons: number;
   waterPercentToAdd: number;
   nutrientsToAdd: Array<NutrientDose & { totalMl: number }>;
-  adjustedTopOffEc: number; // 👈 New: Tells user how strong the top-off mix needs to be
+  adjustedTopOffEc: number;
+  alerts: string[];          // 👈 Added Layer 3 Track
+  isCriticalClamp: boolean;   // 👈 Added Layer 3 Track
 };
 
 export type EnvironmentReading = {
@@ -68,7 +70,6 @@ export function calculateLeafVPD(tempF: number, rh: number, offsetF: number = -2
   const tempC = ((tempF - 32) * 5) / 9;
   const leafTempC = tempC + (offsetF * 5) / 9;
   
-  // Tetens Equation for Saturation Vapor Pressure (kPa)
   const esLeaf = 0.61078 * Math.exp((17.27 * leafTempC) / (leafTempC + 237.3));
   const esAir = 0.61078 * Math.exp((17.27 * tempC) / (tempC + 237.3));
   const eaAir = esAir * (rh / 100);
@@ -84,20 +85,32 @@ export function getVpdStatus(stage: 'VEG' | 'FLOWER', currentVpd: number): 'LOW'
   return 'IDEAL';
 }
 
-// 4. PERSISTENT CROP-STEERING CALCULATORS
+// 4. PERSISTENT CROP-STEERING CALCULATORS WITH BIOLOGICAL GUARDRAILS
 export function calculateDryBack(log: DryBackLog) {
   const totalDrop = Math.max(log.wetWeight - log.dryTargetWeight, 0.01);
   const currentDrop = Math.max(log.wetWeight - log.weight, 0);
-  const dryBackPercent = Math.min((currentDrop / totalDrop) * 100, 100);
-  const poundsUntilIrrigation = Math.max(log.weight - log.dryTargetWeight, 0);
   
-  // Assumes average transpiration loss constant of 0.18 lb/hr
+  let rawDryBackPercent = (currentDrop / totalDrop) * 100;
+  const alerts: string[] = [];
+  
+  // ⚠️ Layer 3 Biological Anomalies Checks
+  if (rawDryBackPercent > 100) {
+    alerts.push("Substrate desiccation risk: Pot weight dropped below target wilting threshold.");
+  }
+  if (log.weight > log.wetWeight) {
+    alerts.push("Data collection mismatch: Measured mass exceeds saturation limits.");
+  }
+
+  const dryBackPercent = Math.max(0, Math.min(rawDryBackPercent, 100));
+  const poundsUntilIrrigation = Math.max(log.weight - log.dryTargetWeight, 0);
   const estimatedHoursUntilWater = Math.round(poundsUntilIrrigation / 0.18);
 
   return {
     dryBackPercent,
     poundsUntilIrrigation,
-    estimatedHoursUntilWater
+    estimatedHoursUntilWater,
+    alerts,
+    isClamped: rawDryBackPercent > 100 || log.weight > log.wetWeight
   };
 }
 
@@ -106,7 +119,7 @@ export function calculateTriggerWeight(satWt: number, dbCoeff: number): number {
   return parseFloat((satWt * (1 - dbCoeff)).toFixed(2));
 }
 
-// 5. RE-ENGINEERED DILUTION ELEMENT ENGINE
+// 5. RE-ENGINEERED DILUTION ELEMENT ENGINE WITH CONCENTRATE TOXICITY INTERCEPTORS
 export function calculateReservoirDelta(input: ReservoirInput): ReservoirDelta {
   const reservoirGallons = Math.max(input.reservoirGallons, 0);
   const leftoverGallons = Math.min(Math.max(input.leftoverGallons, 0), reservoirGallons);
@@ -116,30 +129,44 @@ export function calculateReservoirDelta(input: ReservoirInput): ReservoirDelta {
   const targetEc = input.targetEc ?? 0;
 
   let multiplier = 1.0;
+  const alerts: string[] = [];
+  let isCriticalClamp = false;
 
-  // Real-world check: Compensate if plants consume water faster than nutrients
   if (topOffGallons > 0 && reservoirGallons > 0 && currentEc > 0 && targetEc > 0) {
     const totalTargetIons = reservoirGallons * targetEc;
     const currentResidualIons = leftoverGallons * currentEc;
     const requiredTopOffIons = Math.max(totalTargetIons - currentResidualIons, 0);
     
     const theoreticalStraightTopOffIons = topOffGallons * targetEc;
-    
-    // Scale nutrient doses up or down based on current tank drift
     multiplier = requiredTopOffIons / theoreticalStraightTopOffIons;
   }
 
-  const adjustedTopOffEc = Number((targetEc * multiplier).toFixed(2));
+  let theoreticalEcOutput = targetEc * multiplier;
+
+  // ⚠️ Osmotic Shock Interceptor Clamping Loop
+  if (theoreticalEcOutput > 3.5) {
+    multiplier = 3.5 / targetEc; 
+    theoreticalEcOutput = 3.5;
+    isCriticalClamp = true;
+    alerts.push("Osmotic shock lock: Top-off EC clamped at 3.5 to prevent fertilizer root burn.");
+  }
+  
+  if (theoreticalEcOutput < 0.2 && currentEc > targetEc) {
+    alerts.push("Excessive baseline salts: Residual tank EC is already above target thresholds. Fill with pure water.");
+  }
+
+  const adjustedTopOffEc = Number((theoreticalEcOutput).toFixed(2));
 
   return {
     topOffGallons,
-    waterPercentToAdd:
-      reservoirGallons === 0 ? 0 : Number(((topOffGallons / reservoirGallons) * 100).toFixed(1)),
+    waterPercentToAdd: reservoirGallons === 0 ? 0 : Number(((topOffGallons / reservoirGallons) * 100).toFixed(1)),
     nutrientsToAdd: input.doses.map((dose) => ({
       ...dose,
       totalMl: Number((dose.mlPerGallon * topOffGallons * multiplier).toFixed(2))
     })),
-    adjustedTopOffEc
+    adjustedTopOffEc,
+    alerts,
+    isCriticalClamp
   };
 }
 
@@ -148,7 +175,7 @@ export function averageVpd(readings: EnvironmentReading[]) {
   return Number((readings.reduce((sum, reading) => sum + reading.vpd, 0) / readings.length).toFixed(2));
 }
 
-// 6. FACTORY PRESET FEED LIBRARY
+// 6. FACTORY PRESET FEED LIBRARY (Retained)
 export const commercialFeedSchedules: FeedSchedule[] = [
   {
     id: "fox-farm-soil-veg",
