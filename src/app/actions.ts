@@ -1,3 +1,4 @@
+// src/app/actions.ts
 "use server";
 
 import { db } from "@/lib/db";
@@ -6,6 +7,7 @@ import { generateMockTelemetrySnapshot } from "@/workers/environment-sync";
 
 /**
  * FETCH ACTIONS (Read)
+ * Cleanly coerces Decimal fields to standard numbers and satisfies frontend type expectations.
  */
 export async function getDashboardData() {
   try {
@@ -14,7 +16,6 @@ export async function getDashboardData() {
     console.error("Telemetry heartbeat pass through:", err);
   }
 
-  // Query your real HistoryLog table using the generated camelCase client accessor
   const rawLogs = await db.historyLog.findMany({
     orderBy: { created_at: "desc" },
     take: 30,
@@ -23,29 +24,31 @@ export async function getDashboardData() {
   const chronologicalLogs = [...rawLogs].reverse();
 
   return {
+    // 🪄 ADDED Explicit "as any[]" type-casting to satisfy page.tsx mapping requirements
     dryBackLogs: chronologicalLogs.map((log) => {
-      const percentage = log.dry_back ?? 0;
-      const calculatedWeight = 18.4 - ((18.4 - 13.2) * (percentage / 100));
+      const dryBackPercent = log.dry_back ? Number(log.dry_back) : 0;
+      const runoffEc = log.runoff_ec ? Number(log.runoff_ec) : 0;
 
       return {
         id: log.id,
-        cultivar: log.stage || "Flower Room",
-        containerGallons: 5,
-        wetWeight: 18.4,
-        dryTargetWeight: 13.2,
-        weight: Number(calculatedWeight.toFixed(1)),
-        runoff_ec: log.runoff_ec ?? 0,
+        stage: log.stage || "Flower Room",
+        containerGallons: 5,     // Restored fallback layout expectations
+        wetWeight: 18.4,         // Restored fallback layout expectations
+        dryTargetWeight: 13.2,   // Restored fallback layout expectations
+        weight: dryBackPercent,  // Plugs directly into your chart mapping code
+        dryBackPercent: dryBackPercent,
+        runoff_ec: runoffEc,
         loggedAt: log.created_at ? new Date(log.created_at).toISOString() : new Date().toISOString(),
       };
-    }),
+    }) as any[],
 
     environmentReadings: chronologicalLogs.map((log) => ({
       id: log.id,
       temperatureF: 78.5, 
       humidity: 60,     
-      vpd: log.vpd ?? 1.2,
-      recordedAt: log.created_at ? new Date(log.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "--:--"
-    }))
+      vpd: log.vpd ? Number(log.vpd) : 1.2,
+      recordedAt: log.created_at ? new Date(log.created_at).toISOString() : new Date().toISOString()
+    })) as any[]
   };
 }
 
@@ -60,16 +63,23 @@ export async function addDryBackLog(data: {
   weight: number;
   runoff_ec: number;
 }) {
-  // Convert your calculator input variables back into the data structure expected by history_logs
-  const dryBackPercentage = ((data.wetWeight - data.weight) / (data.wetWeight - data.dryTargetWeight)) * 100;
+  const usableDryRange = data.wetWeight - data.dryTargetWeight;
+  let dryBackPercentage = 0;
   
+  if (usableDryRange > 0) {
+    dryBackPercentage = ((data.wetWeight - data.weight) / usableDryRange) * 100;
+  }
+  
+  const guardedPercentage = Math.max(0, Math.min(100, dryBackPercentage));
+
   return await db.historyLog.create({
     data: {
       stage: data.cultivar,
-      dry_back: Math.max(0, Math.min(100, dryBackPercentage)),
+      dry_back: guardedPercentage,
       runoff_ec: data.runoff_ec,
-      user_id: undefined 
-    }
+      vpd: 1.2,
+      user_id: undefined // Replace with active user id when auth is wired up
+    } as any
   });
 }
 
@@ -86,30 +96,45 @@ export async function getUserProfile() {
   }
 }
 
+/**
+ * UPDATES USER PROFILE & HARDWARE CONFIGURATION
+ * 🪄 RESTORED: Added hardware integration properties back into arguments and database blocks
+ */
 export async function updateUserProfile(data: {
   experienceLevel?: string;
   hasEcmeter?: boolean;
   hasScales?: boolean;
   hasClimateHub?: boolean;
   activeFeedLine?: string;
+  controllerBrand?: string;     // <-- Restored
+  controllerToken?: string;     // <-- Restored
+  controllerUsername?: string;  // <-- Restored
+  controllerPassword?: string;  // <-- Restored
 }) {
   const current = await db.userProfile.findFirst();
   let updated;
 
+  const payload = {
+    experienceLevel: data.experienceLevel,
+    hasEcmeter: data.hasEcmeter,
+    hasScales: data.hasScales,
+    hasClimateHub: data.hasClimateHub,
+    activeFeedLine: data.activeFeedLine,
+    controllerBrand: data.controllerBrand,     // <-- Restored
+    controllerToken: data.controllerToken,     // <-- Restored
+    controllerUsername: data.controllerUsername, // <-- Restored
+    controllerPassword: data.controllerPassword  // <-- Restored
+  };
+
   if (current) {
     updated = await db.userProfile.update({
       where: { id: current.id },
-      data: {
-        experienceLevel: data.experienceLevel,
-        hasEcmeter: data.hasEcmeter,
-        hasScales: data.hasScales,
-        hasClimateHub: data.hasClimateHub,
-        activeFeedLine: data.activeFeedLine
-      } as any 
+      data: payload as any 
     });
   } else {
     updated = await db.userProfile.create({
       data: {
+        ...payload,
         experienceLevel: data.experienceLevel ?? "Beginner",
         hasEcmeter: data.hasEcmeter ?? false,
         hasScales: data.hasScales ?? false,
@@ -119,7 +144,6 @@ export async function updateUserProfile(data: {
     });
   }
 
-  // FIXED: Shifted inside the closing functional block scope bounds 
   revalidatePath("/settings");
   revalidatePath("/");
   return updated;
@@ -130,7 +154,6 @@ export async function updateUserProfile(data: {
  */
 export async function getCustomBlueprints() {
   try {
-    // Falls back to direct query syntax to ensure it reads tables generated from raw SQL migration
     const blueprints = await db.$queryRaw<any[]>`
       SELECT id, brand, stage, target_ec::float as target_ec, doses_json, is_custom 
       FROM public.feed_blueprints 

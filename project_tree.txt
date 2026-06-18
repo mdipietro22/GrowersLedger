@@ -442,6 +442,40 @@
 │   │       ├── LICENSE
 │   │       ├── package.json
 │   │       └── README.md
+│   ├── @google
+│   │   └── genai
+│   │       ├── dist
+│   │       │   ├── genai.d.ts
+│   │       │   ├── index.cjs
+│   │       │   ├── index.mjs
+│   │       │   ├── index.mjs.map
+│   │       │   ├── node
+│   │       │   │   ├── index.cjs
+│   │       │   │   ├── index.mjs
+│   │       │   │   ├── index.mjs.map
+│   │       │   │   └── node.d.ts
+│   │       │   ├── tokenizer
+│   │       │   │   ├── node.cjs
+│   │       │   │   ├── node.d.ts
+│   │       │   │   ├── node.mjs
+│   │       │   │   └── node.mjs.map
+│   │       │   ├── vertex_internal
+│   │       │   │   ├── index.cjs
+│   │       │   │   ├── index.cjs.map
+│   │       │   │   ├── index.d.ts
+│   │       │   │   ├── index.js
+│   │       │   │   └── index.js.map
+│   │       │   └── web
+│   │       │       ├── index.mjs
+│   │       │       ├── index.mjs.map
+│   │       │       └── web.d.ts
+│   │       ├── LICENSE
+│   │       ├── node
+│   │       │   └── package.json
+│   │       ├── package.json
+│   │       ├── README.md
+│   │       └── web
+│   │           └── package.json
 │   ├── @humanfs
 │   │   ├── core
 │   │   │   ├── dist
@@ -729,6 +763,107 @@
 │   │       ├── next-swc.darwin-arm64.node
 │   │       ├── package.json
 │   │       └── README.md
+│   ├── @noble
+│   │   └── hashes
+│   │       ├── _blake.d.ts
+│   │       ├── _blake.d.ts.map
+│   │       ├── _blake.js
+│   │       ├── _blake.js.map
+│   │       ├── _md.d.ts
+│   │       ├── _md.d.ts.map
+│   │       ├── _md.js
+│   │       ├── _md.js.map
+│   │       ├── _u64.d.ts
+│   │       ├── _u64.d.ts.map
+│   │       ├── _u64.js
+│   │       ├── _u64.js.map
+│   │       ├── argon2.d.ts
+│   │       ├── argon2.d.ts.map
+│   │       ├── argon2.js
+│   │       ├── argon2.js.map
+│   │       ├── blake1.d.ts
+│   │       ├── blake1.d.ts.map
+│   │       ├── blake1.js
+│   │       ├── blake1.js.map
+│   │       ├── blake2.d.ts
+│   │       ├── blake2.d.ts.map
+│   │       ├── blake2.js
+│   │       ├── blake2.js.map
+│   │       ├── blake3.d.ts
+│   │       ├── blake3.d.ts.map
+│   │       ├── blake3.js
+│   │       ├── blake3.js.map
+│   │       ├── eskdf.d.ts
+│   │       ├── eskdf.d.ts.map
+│   │       ├── eskdf.js
+│   │       ├── eskdf.js.map
+│   │       ├── hkdf.d.ts
+│   │       ├── hkdf.d.ts.map
+│   │       ├── hkdf.js
+│   │       ├── hkdf.js.map
+│   │       ├── hmac.d.ts
+│   │       ├── hmac.d.ts.map
+│   │       ├── hmac.js
+│   │       ├── hmac.js.map
+│   │       ├── index.d.ts
+│   │       ├── index.d.ts.map
+│   │       ├── index.js
+│   │       ├── index.js.map
+│   │       ├── legacy.d.ts
+│   │       ├── legacy.d.ts.map
+│   │       ├── legacy.js
+│   │       ├── legacy.js.map
+│   │       ├── LICENSE
+│   │       ├── package.json
+│   │       ├── pbkdf2.d.ts
+│   │       ├── pbkdf2.d.ts.map
+│   │       ├── pbkdf2.js
+│   │       ├── pbkdf2.js.map
+│   │       ├── README.md
+│   │       ├── scrypt.d.ts
+│   │       ├── scrypt.d.ts.map
+│   │       ├── scrypt.js
+│   │       ├── scrypt.js.map
+│   │       ├── sha2.d.ts
+│   │       ├── sha2.d.ts.map
+│   │       ├── sha2.js
+│   │       ├── sha2.js.map
+│   │       ├── sha3-addons.d.ts
+│   │       ├── sha3-addons.d.ts.map
+│   │       ├── sha3-addons.js
+│   │       ├── sha3-addons.js.map
+│   │       ├── sha3.d.ts
+│   │       ├── sha3.d.ts.map
+│   │       ├── sha3.js
+│   │       ├── sha3.js.map
+│   │       ├── src
+│   │       │   ├── _blake.ts
+│   │       │   ├── _md.ts
+│   │       │   ├── _u64.ts
+│   │       │   ├── argon2.ts
+│   │       │   ├── blake1.ts
+│   │       │   ├── blake2.ts
+│   │       │   ├── blake3.ts
+│   │       │   ├── eskdf.ts
+│   │       │   ├── hkdf.ts
+│   │       │   ├── hmac.ts
+│   │       │   ├── index.ts
+│   │       │   ├── legacy.ts
+│   │       │   ├── pbkdf2.ts
+│   │       │   ├── scrypt.ts
+│   │       │   ├── sha2.ts
+│   │       │   ├── sha3-addons.ts
+│   │       │   ├── sha3.ts
+│   │       │   ├── utils.ts
+│   │       │   └── webcrypto.ts
+│   │       ├── utils.d.ts
+│   │       ├── utils.d.ts.map
+│   │       ├── utils.js
+│   │       ├── utils.js.map
+│   │       ├── webcrypto.d.ts
+│   │       ├── webcrypto.d.ts.map
+│   │       ├── webcrypto.js
+│   │       └── webcrypto.js.map
 │   ├── @nodelib
 │   │   ├── fs.scandir
 │   │   │   ├── LICENSE
@@ -815,6 +950,17 @@
 │   │       ├── index.js
 │   │       ├── LICENSE
 │   │       └── package.json
+│   ├── @paralleldrive
+│   │   └── cuid2
+│   │       ├── bin
+│   │       │   └── cuid2.js
+│   │       ├── index.d.ts
+│   │       ├── index.js
+│   │       ├── LICENSE
+│   │       ├── package.json
+│   │       ├── README.md
+│   │       └── src
+│   │           └── index.js
 │   ├── @prisma
 │   │   ├── client
 │   │   │   ├── default.d.ts
@@ -1048,6 +1194,91 @@
 │   │       ├── LICENSE
 │   │       ├── package.json
 │   │       └── README.md
+│   ├── @protobufjs
+│   │   ├── aspromise
+│   │   │   ├── index.d.ts
+│   │   │   ├── index.js
+│   │   │   ├── LICENSE
+│   │   │   ├── package.json
+│   │   │   ├── README.md
+│   │   │   └── tests
+│   │   │       └── index.js
+│   │   ├── base64
+│   │   │   ├── index.d.ts
+│   │   │   ├── index.js
+│   │   │   ├── LICENSE
+│   │   │   ├── package.json
+│   │   │   ├── README.md
+│   │   │   └── tests
+│   │   │       └── index.js
+│   │   ├── codegen
+│   │   │   ├── index.d.ts
+│   │   │   ├── index.js
+│   │   │   ├── LICENSE
+│   │   │   ├── package.json
+│   │   │   ├── README.md
+│   │   │   └── tests
+│   │   │       └── index.js
+│   │   ├── eventemitter
+│   │   │   ├── CHANGELOG.md
+│   │   │   ├── index.d.ts
+│   │   │   ├── index.js
+│   │   │   ├── LICENSE
+│   │   │   ├── package.json
+│   │   │   ├── README.md
+│   │   │   └── tests
+│   │   │       └── index.js
+│   │   ├── fetch
+│   │   │   ├── CHANGELOG.md
+│   │   │   ├── index.d.ts
+│   │   │   ├── index.js
+│   │   │   ├── LICENSE
+│   │   │   ├── package.json
+│   │   │   ├── README.md
+│   │   │   ├── tests
+│   │   │   │   ├── data
+│   │   │   │   │   └── file.txt
+│   │   │   │   └── index.js
+│   │   │   └── util
+│   │   │       └── fs.js
+│   │   ├── float
+│   │   │   ├── bench
+│   │   │   │   ├── index.js
+│   │   │   │   └── suite.js
+│   │   │   ├── index.d.ts
+│   │   │   ├── index.js
+│   │   │   ├── LICENSE
+│   │   │   ├── package.json
+│   │   │   ├── README.md
+│   │   │   └── tests
+│   │   │       └── index.js
+│   │   ├── path
+│   │   │   ├── index.d.ts
+│   │   │   ├── index.js
+│   │   │   ├── LICENSE
+│   │   │   ├── package.json
+│   │   │   ├── README.md
+│   │   │   └── tests
+│   │   │       └── index.js
+│   │   ├── pool
+│   │   │   ├── index.d.ts
+│   │   │   ├── index.js
+│   │   │   ├── LICENSE
+│   │   │   ├── package.json
+│   │   │   ├── README.md
+│   │   │   └── tests
+│   │   │       └── index.js
+│   │   └── utf8
+│   │       ├── index.d.ts
+│   │       ├── index.js
+│   │       ├── LICENSE
+│   │       ├── package.json
+│   │       ├── README.md
+│   │       └── tests
+│   │           ├── data
+│   │           │   ├── surrogate_pair_bug.txt
+│   │           │   └── utf8.txt
+│   │           └── index.js
 │   ├── @rtsao
 │   │   └── scc
 │   │       ├── index.d.ts
@@ -1209,6 +1440,602 @@
 │   │       ├── LICENSE
 │   │       ├── package.json
 │   │       └── README.md
+│   ├── @supabase
+│   │   ├── auth-js
+│   │   │   ├── AGENTS.md
+│   │   │   ├── dist
+│   │   │   │   ├── main
+│   │   │   │   │   ├── AuthAdminApi.d.ts
+│   │   │   │   │   ├── AuthAdminApi.d.ts.map
+│   │   │   │   │   ├── AuthAdminApi.js
+│   │   │   │   │   ├── AuthAdminApi.js.map
+│   │   │   │   │   ├── AuthClient.d.ts
+│   │   │   │   │   ├── AuthClient.d.ts.map
+│   │   │   │   │   ├── AuthClient.js
+│   │   │   │   │   ├── AuthClient.js.map
+│   │   │   │   │   ├── GoTrueAdminApi.d.ts
+│   │   │   │   │   ├── GoTrueAdminApi.d.ts.map
+│   │   │   │   │   ├── GoTrueAdminApi.js
+│   │   │   │   │   ├── GoTrueAdminApi.js.map
+│   │   │   │   │   ├── GoTrueClient.d.ts
+│   │   │   │   │   ├── GoTrueClient.d.ts.map
+│   │   │   │   │   ├── GoTrueClient.js
+│   │   │   │   │   ├── GoTrueClient.js.map
+│   │   │   │   │   ├── index.d.ts
+│   │   │   │   │   ├── index.d.ts.map
+│   │   │   │   │   ├── index.js
+│   │   │   │   │   ├── index.js.map
+│   │   │   │   │   └── lib
+│   │   │   │   │       ├── base64url.d.ts
+│   │   │   │   │       ├── base64url.d.ts.map
+│   │   │   │   │       ├── base64url.js
+│   │   │   │   │       ├── base64url.js.map
+│   │   │   │   │       ├── constants.d.ts
+│   │   │   │   │       ├── constants.d.ts.map
+│   │   │   │   │       ├── constants.js
+│   │   │   │   │       ├── constants.js.map
+│   │   │   │   │       ├── error-codes.d.ts
+│   │   │   │   │       ├── error-codes.d.ts.map
+│   │   │   │   │       ├── error-codes.js
+│   │   │   │   │       ├── error-codes.js.map
+│   │   │   │   │       ├── errors.d.ts
+│   │   │   │   │       ├── errors.d.ts.map
+│   │   │   │   │       ├── errors.js
+│   │   │   │   │       ├── errors.js.map
+│   │   │   │   │       ├── fetch.d.ts
+│   │   │   │   │       ├── fetch.d.ts.map
+│   │   │   │   │       ├── fetch.js
+│   │   │   │   │       ├── fetch.js.map
+│   │   │   │   │       ├── helpers.d.ts
+│   │   │   │   │       ├── helpers.d.ts.map
+│   │   │   │   │       ├── helpers.js
+│   │   │   │   │       ├── helpers.js.map
+│   │   │   │   │       ├── local-storage.d.ts
+│   │   │   │   │       ├── local-storage.d.ts.map
+│   │   │   │   │       ├── local-storage.js
+│   │   │   │   │       ├── local-storage.js.map
+│   │   │   │   │       ├── locks.d.ts
+│   │   │   │   │       ├── locks.d.ts.map
+│   │   │   │   │       ├── locks.js
+│   │   │   │   │       ├── locks.js.map
+│   │   │   │   │       ├── polyfills.d.ts
+│   │   │   │   │       ├── polyfills.d.ts.map
+│   │   │   │   │       ├── polyfills.js
+│   │   │   │   │       ├── polyfills.js.map
+│   │   │   │   │       ├── types.d.ts
+│   │   │   │   │       ├── types.d.ts.map
+│   │   │   │   │       ├── types.js
+│   │   │   │   │       ├── types.js.map
+│   │   │   │   │       ├── version.d.ts
+│   │   │   │   │       ├── version.d.ts.map
+│   │   │   │   │       ├── version.js
+│   │   │   │   │       ├── version.js.map
+│   │   │   │   │       ├── web3
+│   │   │   │   │       │   ├── ethereum.d.ts
+│   │   │   │   │       │   ├── ethereum.d.ts.map
+│   │   │   │   │       │   ├── ethereum.js
+│   │   │   │   │       │   ├── ethereum.js.map
+│   │   │   │   │       │   ├── solana.d.ts
+│   │   │   │   │       │   ├── solana.d.ts.map
+│   │   │   │   │       │   ├── solana.js
+│   │   │   │   │       │   └── solana.js.map
+│   │   │   │   │       ├── webauthn.d.ts
+│   │   │   │   │       ├── webauthn.d.ts.map
+│   │   │   │   │       ├── webauthn.dom.d.ts
+│   │   │   │   │       ├── webauthn.dom.d.ts.map
+│   │   │   │   │       ├── webauthn.dom.js
+│   │   │   │   │       ├── webauthn.dom.js.map
+│   │   │   │   │       ├── webauthn.errors.d.ts
+│   │   │   │   │       ├── webauthn.errors.d.ts.map
+│   │   │   │   │       ├── webauthn.errors.js
+│   │   │   │   │       ├── webauthn.errors.js.map
+│   │   │   │   │       ├── webauthn.js
+│   │   │   │   │       └── webauthn.js.map
+│   │   │   │   ├── module
+│   │   │   │   │   ├── AuthAdminApi.d.ts
+│   │   │   │   │   ├── AuthAdminApi.d.ts.map
+│   │   │   │   │   ├── AuthAdminApi.js
+│   │   │   │   │   ├── AuthAdminApi.js.map
+│   │   │   │   │   ├── AuthClient.d.ts
+│   │   │   │   │   ├── AuthClient.d.ts.map
+│   │   │   │   │   ├── AuthClient.js
+│   │   │   │   │   ├── AuthClient.js.map
+│   │   │   │   │   ├── GoTrueAdminApi.d.ts
+│   │   │   │   │   ├── GoTrueAdminApi.d.ts.map
+│   │   │   │   │   ├── GoTrueAdminApi.js
+│   │   │   │   │   ├── GoTrueAdminApi.js.map
+│   │   │   │   │   ├── GoTrueClient.d.ts
+│   │   │   │   │   ├── GoTrueClient.d.ts.map
+│   │   │   │   │   ├── GoTrueClient.js
+│   │   │   │   │   ├── GoTrueClient.js.map
+│   │   │   │   │   ├── index.d.ts
+│   │   │   │   │   ├── index.d.ts.map
+│   │   │   │   │   ├── index.js
+│   │   │   │   │   ├── index.js.map
+│   │   │   │   │   └── lib
+│   │   │   │   │       ├── base64url.d.ts
+│   │   │   │   │       ├── base64url.d.ts.map
+│   │   │   │   │       ├── base64url.js
+│   │   │   │   │       ├── base64url.js.map
+│   │   │   │   │       ├── constants.d.ts
+│   │   │   │   │       ├── constants.d.ts.map
+│   │   │   │   │       ├── constants.js
+│   │   │   │   │       ├── constants.js.map
+│   │   │   │   │       ├── error-codes.d.ts
+│   │   │   │   │       ├── error-codes.d.ts.map
+│   │   │   │   │       ├── error-codes.js
+│   │   │   │   │       ├── error-codes.js.map
+│   │   │   │   │       ├── errors.d.ts
+│   │   │   │   │       ├── errors.d.ts.map
+│   │   │   │   │       ├── errors.js
+│   │   │   │   │       ├── errors.js.map
+│   │   │   │   │       ├── fetch.d.ts
+│   │   │   │   │       ├── fetch.d.ts.map
+│   │   │   │   │       ├── fetch.js
+│   │   │   │   │       ├── fetch.js.map
+│   │   │   │   │       ├── helpers.d.ts
+│   │   │   │   │       ├── helpers.d.ts.map
+│   │   │   │   │       ├── helpers.js
+│   │   │   │   │       ├── helpers.js.map
+│   │   │   │   │       ├── local-storage.d.ts
+│   │   │   │   │       ├── local-storage.d.ts.map
+│   │   │   │   │       ├── local-storage.js
+│   │   │   │   │       ├── local-storage.js.map
+│   │   │   │   │       ├── locks.d.ts
+│   │   │   │   │       ├── locks.d.ts.map
+│   │   │   │   │       ├── locks.js
+│   │   │   │   │       ├── locks.js.map
+│   │   │   │   │       ├── polyfills.d.ts
+│   │   │   │   │       ├── polyfills.d.ts.map
+│   │   │   │   │       ├── polyfills.js
+│   │   │   │   │       ├── polyfills.js.map
+│   │   │   │   │       ├── types.d.ts
+│   │   │   │   │       ├── types.d.ts.map
+│   │   │   │   │       ├── types.js
+│   │   │   │   │       ├── types.js.map
+│   │   │   │   │       ├── version.d.ts
+│   │   │   │   │       ├── version.d.ts.map
+│   │   │   │   │       ├── version.js
+│   │   │   │   │       ├── version.js.map
+│   │   │   │   │       ├── web3
+│   │   │   │   │       │   ├── ethereum.d.ts
+│   │   │   │   │       │   ├── ethereum.d.ts.map
+│   │   │   │   │       │   ├── ethereum.js
+│   │   │   │   │       │   ├── ethereum.js.map
+│   │   │   │   │       │   ├── solana.d.ts
+│   │   │   │   │       │   ├── solana.d.ts.map
+│   │   │   │   │       │   ├── solana.js
+│   │   │   │   │       │   └── solana.js.map
+│   │   │   │   │       ├── webauthn.d.ts
+│   │   │   │   │       ├── webauthn.d.ts.map
+│   │   │   │   │       ├── webauthn.dom.d.ts
+│   │   │   │   │       ├── webauthn.dom.d.ts.map
+│   │   │   │   │       ├── webauthn.dom.js
+│   │   │   │   │       ├── webauthn.dom.js.map
+│   │   │   │   │       ├── webauthn.errors.d.ts
+│   │   │   │   │       ├── webauthn.errors.d.ts.map
+│   │   │   │   │       ├── webauthn.errors.js
+│   │   │   │   │       ├── webauthn.errors.js.map
+│   │   │   │   │       ├── webauthn.js
+│   │   │   │   │       └── webauthn.js.map
+│   │   │   │   ├── tsconfig.module.tsbuildinfo
+│   │   │   │   └── tsconfig.tsbuildinfo
+│   │   │   ├── LICENSE
+│   │   │   ├── migrations
+│   │   │   │   ├── lockless-coordination.md
+│   │   │   │   └── README.md
+│   │   │   ├── package.json
+│   │   │   ├── README.md
+│   │   │   └── src
+│   │   │       ├── AuthAdminApi.ts
+│   │   │       ├── AuthClient.ts
+│   │   │       ├── GoTrueAdminApi.ts
+│   │   │       ├── GoTrueClient.ts
+│   │   │       ├── index.ts
+│   │   │       └── lib
+│   │   │           ├── base64url.ts
+│   │   │           ├── constants.ts
+│   │   │           ├── error-codes.ts
+│   │   │           ├── errors.ts
+│   │   │           ├── fetch.ts
+│   │   │           ├── helpers.ts
+│   │   │           ├── local-storage.ts
+│   │   │           ├── locks.ts
+│   │   │           ├── polyfills.ts
+│   │   │           ├── types.ts
+│   │   │           ├── version.ts
+│   │   │           ├── web3
+│   │   │           │   ├── ethereum.ts
+│   │   │           │   └── solana.ts
+│   │   │           ├── webauthn.dom.ts
+│   │   │           ├── webauthn.errors.ts
+│   │   │           └── webauthn.ts
+│   │   ├── cli-darwin-arm64
+│   │   │   ├── bin
+│   │   │   │   ├── supabase
+│   │   │   │   └── supabase-go
+│   │   │   └── package.json
+│   │   ├── functions-js
+│   │   │   ├── AGENTS.md
+│   │   │   ├── dist
+│   │   │   │   ├── main
+│   │   │   │   │   ├── FunctionsClient.d.ts
+│   │   │   │   │   ├── FunctionsClient.d.ts.map
+│   │   │   │   │   ├── FunctionsClient.js
+│   │   │   │   │   ├── FunctionsClient.js.map
+│   │   │   │   │   ├── helper.d.ts
+│   │   │   │   │   ├── helper.d.ts.map
+│   │   │   │   │   ├── helper.js
+│   │   │   │   │   ├── helper.js.map
+│   │   │   │   │   ├── index.d.ts
+│   │   │   │   │   ├── index.d.ts.map
+│   │   │   │   │   ├── index.js
+│   │   │   │   │   ├── index.js.map
+│   │   │   │   │   ├── types.d.ts
+│   │   │   │   │   ├── types.d.ts.map
+│   │   │   │   │   ├── types.js
+│   │   │   │   │   ├── types.js.map
+│   │   │   │   │   ├── version.d.ts
+│   │   │   │   │   ├── version.d.ts.map
+│   │   │   │   │   ├── version.js
+│   │   │   │   │   └── version.js.map
+│   │   │   │   ├── module
+│   │   │   │   │   ├── FunctionsClient.d.ts
+│   │   │   │   │   ├── FunctionsClient.d.ts.map
+│   │   │   │   │   ├── FunctionsClient.js
+│   │   │   │   │   ├── FunctionsClient.js.map
+│   │   │   │   │   ├── helper.d.ts
+│   │   │   │   │   ├── helper.d.ts.map
+│   │   │   │   │   ├── helper.js
+│   │   │   │   │   ├── helper.js.map
+│   │   │   │   │   ├── index.d.ts
+│   │   │   │   │   ├── index.d.ts.map
+│   │   │   │   │   ├── index.js
+│   │   │   │   │   ├── index.js.map
+│   │   │   │   │   ├── types.d.ts
+│   │   │   │   │   ├── types.d.ts.map
+│   │   │   │   │   ├── types.js
+│   │   │   │   │   ├── types.js.map
+│   │   │   │   │   ├── version.d.ts
+│   │   │   │   │   ├── version.d.ts.map
+│   │   │   │   │   ├── version.js
+│   │   │   │   │   └── version.js.map
+│   │   │   │   ├── tsconfig.module.tsbuildinfo
+│   │   │   │   └── tsconfig.tsbuildinfo
+│   │   │   ├── LICENSE
+│   │   │   ├── migrations
+│   │   │   │   └── README.md
+│   │   │   ├── package.json
+│   │   │   ├── README.md
+│   │   │   └── src
+│   │   │       ├── edge-runtime.d.ts
+│   │   │       ├── FunctionsClient.ts
+│   │   │       ├── helper.ts
+│   │   │       ├── index.ts
+│   │   │       ├── types.ts
+│   │   │       └── version.ts
+│   │   ├── phoenix
+│   │   │   ├── assets
+│   │   │   │   └── js
+│   │   │   │       └── phoenix
+│   │   │   │           ├── ajax.js
+│   │   │   │           ├── channel.js
+│   │   │   │           ├── constants.js
+│   │   │   │           ├── index.js
+│   │   │   │           ├── longpoll.js
+│   │   │   │           ├── presence.js
+│   │   │   │           ├── push.js
+│   │   │   │           ├── serializer.js
+│   │   │   │           ├── socket.js
+│   │   │   │           ├── timer.js
+│   │   │   │           ├── types.js
+│   │   │   │           └── utils.js
+│   │   │   ├── LICENSE.md
+│   │   │   ├── package.json
+│   │   │   ├── priv
+│   │   │   │   └── static
+│   │   │   │       ├── favicon.ico
+│   │   │   │       ├── phoenix-orange.png
+│   │   │   │       ├── phoenix.cjs.js
+│   │   │   │       ├── phoenix.cjs.js.map
+│   │   │   │       ├── phoenix.js
+│   │   │   │       ├── phoenix.min.js
+│   │   │   │       ├── phoenix.mjs
+│   │   │   │       ├── phoenix.mjs.map
+│   │   │   │       ├── phoenix.png
+│   │   │   │       └── types
+│   │   │   │           ├── ajax.d.ts
+│   │   │   │           ├── ajax.d.ts.map
+│   │   │   │           ├── channel.d.ts
+│   │   │   │           ├── channel.d.ts.map
+│   │   │   │           ├── constants.d.ts
+│   │   │   │           ├── constants.d.ts.map
+│   │   │   │           ├── index.d.ts
+│   │   │   │           ├── index.d.ts.map
+│   │   │   │           ├── longpoll.d.ts
+│   │   │   │           ├── longpoll.d.ts.map
+│   │   │   │           ├── presence.d.ts
+│   │   │   │           ├── presence.d.ts.map
+│   │   │   │           ├── push.d.ts
+│   │   │   │           ├── push.d.ts.map
+│   │   │   │           ├── serializer.d.ts
+│   │   │   │           ├── serializer.d.ts.map
+│   │   │   │           ├── socket.d.ts
+│   │   │   │           ├── socket.d.ts.map
+│   │   │   │           ├── timer.d.ts
+│   │   │   │           ├── timer.d.ts.map
+│   │   │   │           ├── types.d.ts
+│   │   │   │           ├── types.d.ts.map
+│   │   │   │           ├── utils.d.ts
+│   │   │   │           └── utils.d.ts.map
+│   │   │   ├── README.md
+│   │   │   └── tsconfig.json
+│   │   ├── postgrest-js
+│   │   │   ├── AGENTS.md
+│   │   │   ├── dist
+│   │   │   │   ├── index.cjs
+│   │   │   │   ├── index.cjs.map
+│   │   │   │   ├── index.d.cts
+│   │   │   │   ├── index.d.cts.map
+│   │   │   │   ├── index.d.mts
+│   │   │   │   ├── index.d.mts.map
+│   │   │   │   ├── index.mjs
+│   │   │   │   └── index.mjs.map
+│   │   │   ├── LICENSE
+│   │   │   ├── migrations
+│   │   │   │   └── README.md
+│   │   │   ├── package.json
+│   │   │   ├── README.md
+│   │   │   └── src
+│   │   │       ├── constants.ts
+│   │   │       ├── index.ts
+│   │   │       ├── PostgrestBuilder.ts
+│   │   │       ├── PostgrestClient.ts
+│   │   │       ├── PostgrestError.ts
+│   │   │       ├── PostgrestFilterBuilder.ts
+│   │   │       ├── PostgrestQueryBuilder.ts
+│   │   │       ├── PostgrestTransformBuilder.ts
+│   │   │       ├── select-query-parser
+│   │   │       │   ├── parser.ts
+│   │   │       │   ├── result.ts
+│   │   │       │   ├── types.ts
+│   │   │       │   └── utils.ts
+│   │   │       ├── types
+│   │   │       │   ├── common
+│   │   │       │   │   ├── common.ts
+│   │   │       │   │   └── rpc.ts
+│   │   │       │   ├── feature-flags.ts
+│   │   │       │   └── types.ts
+│   │   │       └── version.ts
+│   │   ├── realtime-js
+│   │   │   ├── AGENTS.md
+│   │   │   ├── dist
+│   │   │   │   ├── main
+│   │   │   │   │   ├── index.d.ts
+│   │   │   │   │   ├── index.d.ts.map
+│   │   │   │   │   ├── index.js
+│   │   │   │   │   ├── index.js.map
+│   │   │   │   │   ├── lib
+│   │   │   │   │   │   ├── constants.d.ts
+│   │   │   │   │   │   ├── constants.d.ts.map
+│   │   │   │   │   │   ├── constants.js
+│   │   │   │   │   │   ├── constants.js.map
+│   │   │   │   │   │   ├── normalizeChannelError.d.ts
+│   │   │   │   │   │   ├── normalizeChannelError.d.ts.map
+│   │   │   │   │   │   ├── normalizeChannelError.js
+│   │   │   │   │   │   ├── normalizeChannelError.js.map
+│   │   │   │   │   │   ├── serializer.d.ts
+│   │   │   │   │   │   ├── serializer.d.ts.map
+│   │   │   │   │   │   ├── serializer.js
+│   │   │   │   │   │   ├── serializer.js.map
+│   │   │   │   │   │   ├── transformers.d.ts
+│   │   │   │   │   │   ├── transformers.d.ts.map
+│   │   │   │   │   │   ├── transformers.js
+│   │   │   │   │   │   ├── transformers.js.map
+│   │   │   │   │   │   ├── version.d.ts
+│   │   │   │   │   │   ├── version.d.ts.map
+│   │   │   │   │   │   ├── version.js
+│   │   │   │   │   │   ├── version.js.map
+│   │   │   │   │   │   ├── websocket-factory.d.ts
+│   │   │   │   │   │   ├── websocket-factory.d.ts.map
+│   │   │   │   │   │   ├── websocket-factory.js
+│   │   │   │   │   │   └── websocket-factory.js.map
+│   │   │   │   │   ├── phoenix
+│   │   │   │   │   │   ├── channelAdapter.d.ts
+│   │   │   │   │   │   ├── channelAdapter.d.ts.map
+│   │   │   │   │   │   ├── channelAdapter.js
+│   │   │   │   │   │   ├── channelAdapter.js.map
+│   │   │   │   │   │   ├── presenceAdapter.d.ts
+│   │   │   │   │   │   ├── presenceAdapter.d.ts.map
+│   │   │   │   │   │   ├── presenceAdapter.js
+│   │   │   │   │   │   ├── presenceAdapter.js.map
+│   │   │   │   │   │   ├── socketAdapter.d.ts
+│   │   │   │   │   │   ├── socketAdapter.d.ts.map
+│   │   │   │   │   │   ├── socketAdapter.js
+│   │   │   │   │   │   ├── socketAdapter.js.map
+│   │   │   │   │   │   ├── types.d.ts
+│   │   │   │   │   │   ├── types.d.ts.map
+│   │   │   │   │   │   ├── types.js
+│   │   │   │   │   │   └── types.js.map
+│   │   │   │   │   ├── RealtimeChannel.d.ts
+│   │   │   │   │   ├── RealtimeChannel.d.ts.map
+│   │   │   │   │   ├── RealtimeChannel.js
+│   │   │   │   │   ├── RealtimeChannel.js.map
+│   │   │   │   │   ├── RealtimeClient.d.ts
+│   │   │   │   │   ├── RealtimeClient.d.ts.map
+│   │   │   │   │   ├── RealtimeClient.js
+│   │   │   │   │   ├── RealtimeClient.js.map
+│   │   │   │   │   ├── RealtimePresence.d.ts
+│   │   │   │   │   ├── RealtimePresence.d.ts.map
+│   │   │   │   │   ├── RealtimePresence.js
+│   │   │   │   │   └── RealtimePresence.js.map
+│   │   │   │   ├── module
+│   │   │   │   │   ├── index.d.ts
+│   │   │   │   │   ├── index.d.ts.map
+│   │   │   │   │   ├── index.js
+│   │   │   │   │   ├── index.js.map
+│   │   │   │   │   ├── lib
+│   │   │   │   │   │   ├── constants.d.ts
+│   │   │   │   │   │   ├── constants.d.ts.map
+│   │   │   │   │   │   ├── constants.js
+│   │   │   │   │   │   ├── constants.js.map
+│   │   │   │   │   │   ├── normalizeChannelError.d.ts
+│   │   │   │   │   │   ├── normalizeChannelError.d.ts.map
+│   │   │   │   │   │   ├── normalizeChannelError.js
+│   │   │   │   │   │   ├── normalizeChannelError.js.map
+│   │   │   │   │   │   ├── serializer.d.ts
+│   │   │   │   │   │   ├── serializer.d.ts.map
+│   │   │   │   │   │   ├── serializer.js
+│   │   │   │   │   │   ├── serializer.js.map
+│   │   │   │   │   │   ├── transformers.d.ts
+│   │   │   │   │   │   ├── transformers.d.ts.map
+│   │   │   │   │   │   ├── transformers.js
+│   │   │   │   │   │   ├── transformers.js.map
+│   │   │   │   │   │   ├── version.d.ts
+│   │   │   │   │   │   ├── version.d.ts.map
+│   │   │   │   │   │   ├── version.js
+│   │   │   │   │   │   ├── version.js.map
+│   │   │   │   │   │   ├── websocket-factory.d.ts
+│   │   │   │   │   │   ├── websocket-factory.d.ts.map
+│   │   │   │   │   │   ├── websocket-factory.js
+│   │   │   │   │   │   └── websocket-factory.js.map
+│   │   │   │   │   ├── phoenix
+│   │   │   │   │   │   ├── channelAdapter.d.ts
+│   │   │   │   │   │   ├── channelAdapter.d.ts.map
+│   │   │   │   │   │   ├── channelAdapter.js
+│   │   │   │   │   │   ├── channelAdapter.js.map
+│   │   │   │   │   │   ├── presenceAdapter.d.ts
+│   │   │   │   │   │   ├── presenceAdapter.d.ts.map
+│   │   │   │   │   │   ├── presenceAdapter.js
+│   │   │   │   │   │   ├── presenceAdapter.js.map
+│   │   │   │   │   │   ├── socketAdapter.d.ts
+│   │   │   │   │   │   ├── socketAdapter.d.ts.map
+│   │   │   │   │   │   ├── socketAdapter.js
+│   │   │   │   │   │   ├── socketAdapter.js.map
+│   │   │   │   │   │   ├── types.d.ts
+│   │   │   │   │   │   ├── types.d.ts.map
+│   │   │   │   │   │   ├── types.js
+│   │   │   │   │   │   └── types.js.map
+│   │   │   │   │   ├── RealtimeChannel.d.ts
+│   │   │   │   │   ├── RealtimeChannel.d.ts.map
+│   │   │   │   │   ├── RealtimeChannel.js
+│   │   │   │   │   ├── RealtimeChannel.js.map
+│   │   │   │   │   ├── RealtimeClient.d.ts
+│   │   │   │   │   ├── RealtimeClient.d.ts.map
+│   │   │   │   │   ├── RealtimeClient.js
+│   │   │   │   │   ├── RealtimeClient.js.map
+│   │   │   │   │   ├── RealtimePresence.d.ts
+│   │   │   │   │   ├── RealtimePresence.d.ts.map
+│   │   │   │   │   ├── RealtimePresence.js
+│   │   │   │   │   └── RealtimePresence.js.map
+│   │   │   │   ├── tsconfig.module.tsbuildinfo
+│   │   │   │   └── tsconfig.tsbuildinfo
+│   │   │   ├── LICENSE
+│   │   │   ├── migrations
+│   │   │   │   ├── httpsend-server-version.md
+│   │   │   │   └── README.md
+│   │   │   ├── package.json
+│   │   │   ├── README.md
+│   │   │   └── src
+│   │   │       ├── index.ts
+│   │   │       ├── lib
+│   │   │       │   ├── constants.ts
+│   │   │       │   ├── normalizeChannelError.ts
+│   │   │       │   ├── serializer.ts
+│   │   │       │   ├── transformers.ts
+│   │   │       │   ├── version.ts
+│   │   │       │   └── websocket-factory.ts
+│   │   │       ├── phoenix
+│   │   │       │   ├── channelAdapter.ts
+│   │   │       │   ├── presenceAdapter.ts
+│   │   │       │   ├── socketAdapter.ts
+│   │   │       │   └── types.ts
+│   │   │       ├── RealtimeChannel.ts
+│   │   │       ├── RealtimeClient.ts
+│   │   │       └── RealtimePresence.ts
+│   │   ├── storage-js
+│   │   │   ├── AGENTS.md
+│   │   │   ├── dist
+│   │   │   │   ├── index.cjs
+│   │   │   │   ├── index.cjs.map
+│   │   │   │   ├── index.d.cts
+│   │   │   │   ├── index.d.cts.map
+│   │   │   │   ├── index.d.mts
+│   │   │   │   ├── index.d.mts.map
+│   │   │   │   ├── index.mjs
+│   │   │   │   ├── index.mjs.map
+│   │   │   │   └── umd
+│   │   │   │       └── supabase.js
+│   │   │   ├── LICENSE
+│   │   │   ├── migrations
+│   │   │   │   └── README.md
+│   │   │   ├── package.json
+│   │   │   ├── README.md
+│   │   │   └── src
+│   │   │       ├── index.ts
+│   │   │       ├── lib
+│   │   │       │   ├── common
+│   │   │       │   │   ├── BaseApiClient.ts
+│   │   │       │   │   ├── errors.ts
+│   │   │       │   │   ├── fetch.ts
+│   │   │       │   │   ├── headers.ts
+│   │   │       │   │   └── helpers.ts
+│   │   │       │   ├── constants.ts
+│   │   │       │   ├── types.ts
+│   │   │       │   └── version.ts
+│   │   │       ├── packages
+│   │   │       │   ├── BlobDownloadBuilder.ts
+│   │   │       │   ├── StorageAnalyticsClient.ts
+│   │   │       │   ├── StorageBucketApi.ts
+│   │   │       │   ├── StorageFileApi.ts
+│   │   │       │   ├── StorageVectorsClient.ts
+│   │   │       │   ├── StreamDownloadBuilder.ts
+│   │   │       │   ├── VectorBucketApi.ts
+│   │   │       │   ├── VectorDataApi.ts
+│   │   │       │   └── VectorIndexApi.ts
+│   │   │       └── StorageClient.ts
+│   │   └── supabase-js
+│   │       ├── AGENTS.md
+│   │       ├── dist
+│   │       │   ├── cors.cjs
+│   │       │   ├── cors.cjs.map
+│   │       │   ├── cors.d.cts
+│   │       │   ├── cors.d.cts.map
+│   │       │   ├── cors.d.mts
+│   │       │   ├── cors.d.mts.map
+│   │       │   ├── cors.mjs
+│   │       │   ├── cors.mjs.map
+│   │       │   ├── index.cjs
+│   │       │   ├── index.cjs.map
+│   │       │   ├── index.d.cts
+│   │       │   ├── index.d.cts.map
+│   │       │   ├── index.d.mts
+│   │       │   ├── index.d.mts.map
+│   │       │   ├── index.mjs
+│   │       │   ├── index.mjs.map
+│   │       │   └── umd
+│   │       │       └── supabase.js
+│   │       ├── LICENSE
+│   │       ├── migrations
+│   │       │   └── README.md
+│   │       ├── package.json
+│   │       ├── README.md
+│   │       └── src
+│   │           ├── cors.ts
+│   │           ├── index.ts
+│   │           ├── lib
+│   │           │   ├── constants.ts
+│   │           │   ├── fetch.ts
+│   │           │   ├── helpers.ts
+│   │           │   ├── rest
+│   │           │   │   └── types
+│   │           │   │       └── common
+│   │           │   │           ├── common.ts
+│   │           │   │           └── rpc.ts
+│   │           │   ├── SupabaseAuthClient.ts
+│   │           │   ├── types.ts
+│   │           │   └── version.ts
+│   │           └── SupabaseClient.ts
 │   ├── @swc
 │   │   └── helpers
 │   │       ├── _
@@ -1905,25 +2732,30 @@
 │   │   │       ├── index.d.ts
 │   │   │       ├── jsx-dev-runtime.d.ts
 │   │   │       └── jsx-runtime.d.ts
-│   │   └── react-dom
-│   │       ├── canary.d.ts
-│   │       ├── client.d.ts
-│   │       ├── experimental.d.ts
+│   │   ├── react-dom
+│   │   │   ├── canary.d.ts
+│   │   │   ├── client.d.ts
+│   │   │   ├── experimental.d.ts
+│   │   │   ├── index.d.ts
+│   │   │   ├── LICENSE
+│   │   │   ├── package.json
+│   │   │   ├── README.md
+│   │   │   ├── server.browser.d.ts
+│   │   │   ├── server.bun.d.ts
+│   │   │   ├── server.d.ts
+│   │   │   ├── server.edge.d.ts
+│   │   │   ├── server.node.d.ts
+│   │   │   ├── static.browser.d.ts
+│   │   │   ├── static.d.ts
+│   │   │   ├── static.edge.d.ts
+│   │   │   ├── static.node.d.ts
+│   │   │   └── test-utils
+│   │   │       └── index.d.ts
+│   │   └── retry
 │   │       ├── index.d.ts
 │   │       ├── LICENSE
 │   │       ├── package.json
-│   │       ├── README.md
-│   │       ├── server.browser.d.ts
-│   │       ├── server.bun.d.ts
-│   │       ├── server.d.ts
-│   │       ├── server.edge.d.ts
-│   │       ├── server.node.d.ts
-│   │       ├── static.browser.d.ts
-│   │       ├── static.d.ts
-│   │       ├── static.edge.d.ts
-│   │       ├── static.node.d.ts
-│   │       └── test-utils
-│   │           └── index.d.ts
+│   │       └── README.md
 │   ├── @typescript-eslint
 │   │   ├── eslint-plugin
 │   │   │   ├── dist
@@ -3194,6 +4026,19 @@
 │   │   ├── package.json
 │   │   ├── README.md
 │   │   └── xhtml.js
+│   ├── agent-base
+│   │   ├── dist
+│   │   │   ├── helpers.d.ts
+│   │   │   ├── helpers.d.ts.map
+│   │   │   ├── helpers.js
+│   │   │   ├── helpers.js.map
+│   │   │   ├── index.d.ts
+│   │   │   ├── index.d.ts.map
+│   │   │   ├── index.js
+│   │   │   └── index.js.map
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   └── README.md
 │   ├── ajv
 │   │   ├── dist
 │   │   │   ├── ajv.bundle.js
@@ -3927,6 +4772,13 @@
 │   │   ├── LICENSE.md
 │   │   ├── package.json
 │   │   └── README.md
+│   ├── base64-js
+│   │   ├── base64js.min.js
+│   │   ├── index.d.ts
+│   │   ├── index.js
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   └── README.md
 │   ├── baseline-browser-mapping
 │   │   ├── dist
 │   │   │   ├── cli.cjs
@@ -3936,6 +4788,18 @@
 │   │   ├── LICENSE.txt
 │   │   ├── package.json
 │   │   └── README.md
+│   ├── bignumber.js
+│   │   ├── bignumber.d.mts
+│   │   ├── bignumber.d.ts
+│   │   ├── bignumber.js
+│   │   ├── bignumber.mjs
+│   │   ├── CHANGELOG.md
+│   │   ├── doc
+│   │   │   └── API.html
+│   │   ├── LICENCE.md
+│   │   ├── package.json
+│   │   ├── README.md
+│   │   └── types.d.ts
 │   ├── binary-extensions
 │   │   ├── binary-extensions.json
 │   │   ├── binary-extensions.json.d.ts
@@ -3973,6 +4837,12 @@
 │   │   ├── package.json
 │   │   ├── parse.js
 │   │   └── README.md
+│   ├── buffer-equal-constant-time
+│   │   ├── index.js
+│   │   ├── LICENSE.txt
+│   │   ├── package.json
+│   │   ├── README.md
+│   │   └── test.js
 │   ├── c12
 │   │   ├── dist
 │   │   │   ├── index.d.mts
@@ -5035,6 +5905,13 @@
 │   │   ├── package.json
 │   │   ├── README.md
 │   │   └── utils.d.ts
+│   ├── copy-anything
+│   │   ├── dist
+│   │   │   ├── index.d.ts
+│   │   │   └── index.js
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   └── README.md
 │   ├── cross-spawn
 │   │   ├── index.js
 │   │   ├── lib
@@ -5489,6 +6366,15 @@
 │   │   │   └── update-changelog.sh
 │   │   └── test
 │   │       └── test.js
+│   ├── data-uri-to-buffer
+│   │   ├── dist
+│   │   │   ├── index.d.ts
+│   │   │   ├── index.js
+│   │   │   └── index.js.map
+│   │   ├── package.json
+│   │   ├── README.md
+│   │   └── src
+│   │       └── index.ts
 │   ├── data-view-buffer
 │   │   ├── CHANGELOG.md
 │   │   ├── index.d.ts
@@ -6010,6 +6896,15 @@
 │   │   │   ├── index.js
 │   │   │   └── set.js
 │   │   └── tsconfig.json
+│   ├── ecdsa-sig-formatter
+│   │   ├── CODEOWNERS
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── ecdsa-sig-formatter.d.ts
+│   │       ├── ecdsa-sig-formatter.js
+│   │       └── param-bytes-for-alg.js
 │   ├── effect
 │   │   ├── Arbitrary
 │   │   │   └── package.json
@@ -9039,6 +9934,17 @@
 │   │   ├── walk.d.ts
 │   │   ├── walk.js
 │   │   └── walk.mjs
+│   ├── error-causes
+│   │   ├── index.js
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   ├── README.md
+│   │   ├── renovate.json
+│   │   └── src
+│   │       ├── caused-error.js
+│   │       ├── error-causes.js
+│   │       ├── index-test.js
+│   │       └── test.js
 │   ├── es-abstract
 │   │   ├── 2015
 │   │   │   ├── abs.js
@@ -13292,6 +14198,13 @@
 │   │   ├── LICENSE
 │   │   ├── package.json
 │   │   └── README.md
+│   ├── extend
+│   │   ├── CHANGELOG.md
+│   │   ├── component.json
+│   │   ├── index.js
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   └── README.md
 │   ├── fast-check
 │   │   ├── CHANGELOG.md
 │   │   ├── lib
@@ -14498,6 +15411,17 @@
 │   │       ├── promise.js
 │   │       ├── test.js
 │   │       └── tsconfig.json
+│   ├── fetch-blob
+│   │   ├── file.d.ts
+│   │   ├── file.js
+│   │   ├── from.d.ts
+│   │   ├── from.js
+│   │   ├── index.d.ts
+│   │   ├── index.js
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   ├── README.md
+│   │   └── streams.cjs
 │   ├── file-entry-cache
 │   │   ├── cache.js
 │   │   ├── LICENSE
@@ -14557,6 +15481,15 @@
 │   │   ├── test
 │   │   │   └── test.js
 │   │   └── tsconfig.json
+│   ├── formdata-polyfill
+│   │   ├── esm.min.d.ts
+│   │   ├── esm.min.js
+│   │   ├── formdata-to-blob.js
+│   │   ├── FormData.js
+│   │   ├── formdata.min.js
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   └── README.md
 │   ├── fraction.js
 │   │   ├── CHANGELOG.md
 │   │   ├── dist
@@ -14632,6 +15565,108 @@
 │   │   ├── README.md
 │   │   └── test
 │   │       └── index.js
+│   ├── gaxios
+│   │   ├── build
+│   │   │   ├── cjs
+│   │   │   │   ├── browser-test
+│   │   │   │   │   ├── browser-test-runner.d.ts
+│   │   │   │   │   ├── browser-test-runner.js
+│   │   │   │   │   ├── browser-test-runner.js.map
+│   │   │   │   │   ├── test.browser.d.ts
+│   │   │   │   │   ├── test.browser.js
+│   │   │   │   │   └── test.browser.js.map
+│   │   │   │   ├── src
+│   │   │   │   │   ├── common.d.ts
+│   │   │   │   │   ├── common.js
+│   │   │   │   │   ├── common.js.map
+│   │   │   │   │   ├── gaxios.d.ts
+│   │   │   │   │   ├── gaxios.js
+│   │   │   │   │   ├── gaxios.js.map
+│   │   │   │   │   ├── index.d.ts
+│   │   │   │   │   ├── index.js
+│   │   │   │   │   ├── index.js.map
+│   │   │   │   │   ├── interceptor.d.ts
+│   │   │   │   │   ├── interceptor.js
+│   │   │   │   │   ├── interceptor.js.map
+│   │   │   │   │   ├── retry.d.ts
+│   │   │   │   │   ├── retry.js
+│   │   │   │   │   ├── retry.js.map
+│   │   │   │   │   ├── util.cjs
+│   │   │   │   │   ├── util.cjs.map
+│   │   │   │   │   └── util.d.cts
+│   │   │   │   ├── system-test
+│   │   │   │   │   ├── test.install.d.ts
+│   │   │   │   │   ├── test.install.js
+│   │   │   │   │   └── test.install.js.map
+│   │   │   │   ├── test
+│   │   │   │   │   ├── test.getch.d.ts
+│   │   │   │   │   ├── test.getch.js
+│   │   │   │   │   ├── test.getch.js.map
+│   │   │   │   │   ├── test.index.d.ts
+│   │   │   │   │   ├── test.index.js
+│   │   │   │   │   ├── test.index.js.map
+│   │   │   │   │   ├── test.retry.d.ts
+│   │   │   │   │   ├── test.retry.js
+│   │   │   │   │   └── test.retry.js.map
+│   │   │   │   └── tsconfig.cjs.tsbuildinfo
+│   │   │   └── esm
+│   │   │       ├── browser-test
+│   │   │       │   ├── browser-test-runner.d.ts
+│   │   │       │   ├── browser-test-runner.js
+│   │   │       │   ├── browser-test-runner.js.map
+│   │   │       │   ├── test.browser.d.ts
+│   │   │       │   ├── test.browser.js
+│   │   │       │   └── test.browser.js.map
+│   │   │       ├── package.json
+│   │   │       ├── src
+│   │   │       │   ├── common.d.ts
+│   │   │       │   ├── common.js
+│   │   │       │   ├── common.js.map
+│   │   │       │   ├── gaxios.d.ts
+│   │   │       │   ├── gaxios.js
+│   │   │       │   ├── gaxios.js.map
+│   │   │       │   ├── index.d.ts
+│   │   │       │   ├── index.js
+│   │   │       │   ├── index.js.map
+│   │   │       │   ├── interceptor.d.ts
+│   │   │       │   ├── interceptor.js
+│   │   │       │   ├── interceptor.js.map
+│   │   │       │   ├── retry.d.ts
+│   │   │       │   ├── retry.js
+│   │   │       │   ├── retry.js.map
+│   │   │       │   ├── util.cjs
+│   │   │       │   ├── util.cjs.map
+│   │   │       │   └── util.d.cts
+│   │   │       ├── system-test
+│   │   │       │   ├── test.install.d.ts
+│   │   │       │   ├── test.install.js
+│   │   │       │   └── test.install.js.map
+│   │   │       ├── test
+│   │   │       │   ├── test.getch.d.ts
+│   │   │       │   ├── test.getch.js
+│   │   │       │   ├── test.getch.js.map
+│   │   │       │   ├── test.index.d.ts
+│   │   │       │   ├── test.index.js
+│   │   │       │   ├── test.index.js.map
+│   │   │       │   ├── test.retry.d.ts
+│   │   │       │   ├── test.retry.js
+│   │   │       │   └── test.retry.js.map
+│   │   │       └── tsconfig.tsbuildinfo
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   └── README.md
+│   ├── gcp-metadata
+│   │   ├── build
+│   │   │   └── src
+│   │   │       ├── gcp-residency.d.ts
+│   │   │       ├── gcp-residency.js
+│   │   │       ├── gcp-residency.js.map
+│   │   │       ├── index.d.ts
+│   │   │       ├── index.js
+│   │   │       └── index.js.map
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   └── README.md
 │   ├── generator-function
 │   │   ├── CHANGELOG.md
 │   │   ├── index.d.mts
@@ -14728,6 +15763,127 @@
 │   │       ├── native.js
 │   │       ├── shimmed.js
 │   │       └── tests.js
+│   ├── google-auth-library
+│   │   ├── build
+│   │   │   └── src
+│   │   │       ├── auth
+│   │   │       │   ├── authclient.d.ts
+│   │   │       │   ├── authclient.js
+│   │   │       │   ├── awsclient.d.ts
+│   │   │       │   ├── awsclient.js
+│   │   │       │   ├── awsrequestsigner.d.ts
+│   │   │       │   ├── awsrequestsigner.js
+│   │   │       │   ├── baseexternalclient.d.ts
+│   │   │       │   ├── baseexternalclient.js
+│   │   │       │   ├── certificatesubjecttokensupplier.d.ts
+│   │   │       │   ├── certificatesubjecttokensupplier.js
+│   │   │       │   ├── computeclient.d.ts
+│   │   │       │   ├── computeclient.js
+│   │   │       │   ├── credentials.d.ts
+│   │   │       │   ├── credentials.js
+│   │   │       │   ├── defaultawssecuritycredentialssupplier.d.ts
+│   │   │       │   ├── defaultawssecuritycredentialssupplier.js
+│   │   │       │   ├── downscopedclient.d.ts
+│   │   │       │   ├── downscopedclient.js
+│   │   │       │   ├── envDetect.d.ts
+│   │   │       │   ├── envDetect.js
+│   │   │       │   ├── executable-response.d.ts
+│   │   │       │   ├── executable-response.js
+│   │   │       │   ├── externalAccountAuthorizedUserClient.d.ts
+│   │   │       │   ├── externalAccountAuthorizedUserClient.js
+│   │   │       │   ├── externalclient.d.ts
+│   │   │       │   ├── externalclient.js
+│   │   │       │   ├── filesubjecttokensupplier.d.ts
+│   │   │       │   ├── filesubjecttokensupplier.js
+│   │   │       │   ├── gdchclient.d.ts
+│   │   │       │   ├── gdchclient.js
+│   │   │       │   ├── googleauth.d.ts
+│   │   │       │   ├── googleauth.js
+│   │   │       │   ├── iam.d.ts
+│   │   │       │   ├── iam.js
+│   │   │       │   ├── identitypoolclient.d.ts
+│   │   │       │   ├── identitypoolclient.js
+│   │   │       │   ├── idtokenclient.d.ts
+│   │   │       │   ├── idtokenclient.js
+│   │   │       │   ├── impersonated.d.ts
+│   │   │       │   ├── impersonated.js
+│   │   │       │   ├── jwtaccess.d.ts
+│   │   │       │   ├── jwtaccess.js
+│   │   │       │   ├── jwtclient.d.ts
+│   │   │       │   ├── jwtclient.js
+│   │   │       │   ├── loginticket.d.ts
+│   │   │       │   ├── loginticket.js
+│   │   │       │   ├── oauth2client.d.ts
+│   │   │       │   ├── oauth2client.js
+│   │   │       │   ├── oauth2common.d.ts
+│   │   │       │   ├── oauth2common.js
+│   │   │       │   ├── passthrough.d.ts
+│   │   │       │   ├── passthrough.js
+│   │   │       │   ├── pluggable-auth-client.d.ts
+│   │   │       │   ├── pluggable-auth-client.js
+│   │   │       │   ├── pluggable-auth-handler.d.ts
+│   │   │       │   ├── pluggable-auth-handler.js
+│   │   │       │   ├── refreshclient.d.ts
+│   │   │       │   ├── refreshclient.js
+│   │   │       │   ├── stscredentials.d.ts
+│   │   │       │   ├── stscredentials.js
+│   │   │       │   ├── urlsubjecttokensupplier.d.ts
+│   │   │       │   └── urlsubjecttokensupplier.js
+│   │   │       ├── crypto
+│   │   │       │   ├── browser
+│   │   │       │   │   ├── crypto.d.ts
+│   │   │       │   │   └── crypto.js
+│   │   │       │   ├── crypto.d.ts
+│   │   │       │   ├── crypto.js
+│   │   │       │   ├── node
+│   │   │       │   │   ├── crypto.d.ts
+│   │   │       │   │   └── crypto.js
+│   │   │       │   ├── shared.d.ts
+│   │   │       │   └── shared.js
+│   │   │       ├── gtoken
+│   │   │       │   ├── errorWithCode.d.ts
+│   │   │       │   ├── errorWithCode.js
+│   │   │       │   ├── getCredentials.d.ts
+│   │   │       │   ├── getCredentials.js
+│   │   │       │   ├── getToken.d.ts
+│   │   │       │   ├── getToken.js
+│   │   │       │   ├── googleToken.d.ts
+│   │   │       │   ├── googleToken.js
+│   │   │       │   ├── jwsSign.d.ts
+│   │   │       │   ├── jwsSign.js
+│   │   │       │   ├── revokeToken.d.ts
+│   │   │       │   ├── revokeToken.js
+│   │   │       │   ├── tokenHandler.d.ts
+│   │   │       │   ├── tokenHandler.js
+│   │   │       │   ├── tokenOptions.d.ts
+│   │   │       │   └── tokenOptions.js
+│   │   │       ├── index.d.ts
+│   │   │       ├── index.js
+│   │   │       ├── shared.cjs
+│   │   │       ├── shared.d.cts
+│   │   │       ├── util.d.ts
+│   │   │       └── util.js
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   └── README.md
+│   ├── google-logging-utils
+│   │   ├── build
+│   │   │   └── src
+│   │   │       ├── colours.d.ts
+│   │   │       ├── colours.js
+│   │   │       ├── colours.js.map
+│   │   │       ├── index.d.ts
+│   │   │       ├── index.js
+│   │   │       ├── index.js.map
+│   │   │       ├── logging-utils.d.ts
+│   │   │       ├── logging-utils.js
+│   │   │       ├── logging-utils.js.map
+│   │   │       ├── temporal.d.ts
+│   │   │       ├── temporal.js
+│   │   │       └── temporal.js.map
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   └── README.md
 │   ├── gopd
 │   │   ├── CHANGELOG.md
 │   │   ├── gOPD.d.ts
@@ -14821,6 +15977,30 @@
 │   │   ├── package.json
 │   │   ├── README.md
 │   │   └── tsconfig.json
+│   ├── https-proxy-agent
+│   │   ├── dist
+│   │   │   ├── index.d.ts
+│   │   │   ├── index.d.ts.map
+│   │   │   ├── index.js
+│   │   │   ├── index.js.map
+│   │   │   ├── parse-proxy-response.d.ts
+│   │   │   ├── parse-proxy-response.d.ts.map
+│   │   │   ├── parse-proxy-response.js
+│   │   │   └── parse-proxy-response.js.map
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   └── README.md
+│   ├── iceberg-js
+│   │   ├── dist
+│   │   │   ├── index.cjs
+│   │   │   ├── index.cjs.map
+│   │   │   ├── index.d.cts
+│   │   │   ├── index.d.ts
+│   │   │   ├── index.mjs
+│   │   │   └── index.mjs.map
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   └── README.md
 │   ├── ignore
 │   │   ├── index.d.ts
 │   │   ├── index.js
@@ -15120,6 +16300,99 @@
 │   │   ├── test
 │   │   │   └── index.js
 │   │   └── tsconfig.json
+│   ├── is-what
+│   │   ├── dist
+│   │   │   ├── getType.d.ts
+│   │   │   ├── getType.js
+│   │   │   ├── index.d.ts
+│   │   │   ├── index.js
+│   │   │   ├── isAnyObject.d.ts
+│   │   │   ├── isAnyObject.js
+│   │   │   ├── isArray.d.ts
+│   │   │   ├── isArray.js
+│   │   │   ├── isBigInt.d.ts
+│   │   │   ├── isBigInt.js
+│   │   │   ├── isBlob.d.ts
+│   │   │   ├── isBlob.js
+│   │   │   ├── isBoolean.d.ts
+│   │   │   ├── isBoolean.js
+│   │   │   ├── isDate.d.ts
+│   │   │   ├── isDate.js
+│   │   │   ├── isEmptyArray.d.ts
+│   │   │   ├── isEmptyArray.js
+│   │   │   ├── isEmptyObject.d.ts
+│   │   │   ├── isEmptyObject.js
+│   │   │   ├── isEmptyString.d.ts
+│   │   │   ├── isEmptyString.js
+│   │   │   ├── isError.d.ts
+│   │   │   ├── isError.js
+│   │   │   ├── isFile.d.ts
+│   │   │   ├── isFile.js
+│   │   │   ├── isFullArray.d.ts
+│   │   │   ├── isFullArray.js
+│   │   │   ├── isFullObject.d.ts
+│   │   │   ├── isFullObject.js
+│   │   │   ├── isFullString.d.ts
+│   │   │   ├── isFullString.js
+│   │   │   ├── isFunction.d.ts
+│   │   │   ├── isFunction.js
+│   │   │   ├── isHexDecimal.d.ts
+│   │   │   ├── isHexDecimal.js
+│   │   │   ├── isInstanceOf.d.ts
+│   │   │   ├── isInstanceOf.js
+│   │   │   ├── isInteger.d.ts
+│   │   │   ├── isInteger.js
+│   │   │   ├── isIterable.d.ts
+│   │   │   ├── isIterable.js
+│   │   │   ├── isMap.d.ts
+│   │   │   ├── isMap.js
+│   │   │   ├── isNaNValue.d.ts
+│   │   │   ├── isNaNValue.js
+│   │   │   ├── isNegativeInteger.d.ts
+│   │   │   ├── isNegativeInteger.js
+│   │   │   ├── isNegativeNumber.d.ts
+│   │   │   ├── isNegativeNumber.js
+│   │   │   ├── isNull.d.ts
+│   │   │   ├── isNull.js
+│   │   │   ├── isNullOrUndefined.d.ts
+│   │   │   ├── isNullOrUndefined.js
+│   │   │   ├── isNumber.d.ts
+│   │   │   ├── isNumber.js
+│   │   │   ├── isObject.d.ts
+│   │   │   ├── isObject.js
+│   │   │   ├── isObjectLike.d.ts
+│   │   │   ├── isObjectLike.js
+│   │   │   ├── isOneOf.d.ts
+│   │   │   ├── isOneOf.js
+│   │   │   ├── isPlainObject.d.ts
+│   │   │   ├── isPlainObject.js
+│   │   │   ├── isPositiveInteger.d.ts
+│   │   │   ├── isPositiveInteger.js
+│   │   │   ├── isPositiveNumber.d.ts
+│   │   │   ├── isPositiveNumber.js
+│   │   │   ├── isPrimitive.d.ts
+│   │   │   ├── isPrimitive.js
+│   │   │   ├── isPromise.d.ts
+│   │   │   ├── isPromise.js
+│   │   │   ├── isRegExp.d.ts
+│   │   │   ├── isRegExp.js
+│   │   │   ├── isSet.d.ts
+│   │   │   ├── isSet.js
+│   │   │   ├── isString.d.ts
+│   │   │   ├── isString.js
+│   │   │   ├── isSymbol.d.ts
+│   │   │   ├── isSymbol.js
+│   │   │   ├── isType.d.ts
+│   │   │   ├── isType.js
+│   │   │   ├── isUndefined.d.ts
+│   │   │   ├── isUndefined.js
+│   │   │   ├── isWeakMap.d.ts
+│   │   │   ├── isWeakMap.js
+│   │   │   ├── isWeakSet.d.ts
+│   │   │   └── isWeakSet.js
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   └── README.md
 │   ├── isarray
 │   │   ├── index.js
 │   │   ├── LICENSE
@@ -15206,6 +16479,14 @@
 │   │   │   │   ├── str.js
 │   │   │   │   └── timestamp.js
 │   │   │   └── type.js
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   └── README.md
+│   ├── json-bigint
+│   │   ├── index.js
+│   │   ├── lib
+│   │   │   ├── parse.js
+│   │   │   └── stringify.js
 │   │   ├── LICENSE
 │   │   ├── package.json
 │   │   └── README.md
@@ -15366,6 +16647,24 @@
 │   │           ├── JSXFragment.js
 │   │           ├── JSXText.js
 │   │           └── Literal.js
+│   ├── jwa
+│   │   ├── index.js
+│   │   ├── LICENSE
+│   │   ├── opslevel.yml
+│   │   ├── package.json
+│   │   └── README.md
+│   ├── jws
+│   │   ├── CHANGELOG.md
+│   │   ├── index.js
+│   │   ├── lib
+│   │   │   ├── data-stream.js
+│   │   │   ├── sign-stream.js
+│   │   │   ├── tostring.js
+│   │   │   └── verify-stream.js
+│   │   ├── LICENSE
+│   │   ├── opslevel.yml
+│   │   ├── package.json
+│   │   └── readme.md
 │   ├── keyv
 │   │   ├── package.json
 │   │   ├── README.md
@@ -16484,6 +17783,18 @@
 │   │   ├── LICENSE
 │   │   ├── package.json
 │   │   └── README.md
+│   ├── long
+│   │   ├── index.d.ts
+│   │   ├── index.js
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   ├── README.md
+│   │   ├── types.d.ts
+│   │   └── umd
+│   │       ├── index.d.ts
+│   │       ├── index.js
+│   │       ├── package.json
+│   │       └── types.d.ts
 │   ├── loose-envify
 │   │   ├── cli.js
 │   │   ├── custom.js
@@ -28138,6 +29449,20 @@
 │   │   ├── types.js
 │   │   ├── web-vitals.d.ts
 │   │   └── web-vitals.js
+│   ├── next-themes
+│   │   ├── dist
+│   │   │   ├── index.d.mts
+│   │   │   ├── index.d.ts
+│   │   │   ├── index.js
+│   │   │   └── index.mjs
+│   │   ├── license.md
+│   │   ├── package.json
+│   │   └── README.md
+│   ├── node-domexception
+│   │   ├── index.js
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   └── README.md
 │   ├── node-exports-info
 │   │   ├── CHANGELOG.md
 │   │   ├── eslint.config.mjs
@@ -28183,6 +29508,28 @@
 │   │   │   └── versions.js
 │   │   ├── tsconfig.json
 │   │   └── types.d.ts
+│   ├── node-fetch
+│   │   ├── @types
+│   │   │   └── index.d.ts
+│   │   ├── LICENSE.md
+│   │   ├── package.json
+│   │   ├── README.md
+│   │   └── src
+│   │       ├── body.js
+│   │       ├── errors
+│   │       │   ├── abort-error.js
+│   │       │   ├── base.js
+│   │       │   └── fetch-error.js
+│   │       ├── headers.js
+│   │       ├── index.js
+│   │       ├── request.js
+│   │       ├── response.js
+│   │       └── utils
+│   │           ├── get-search.js
+│   │           ├── is-redirect.js
+│   │           ├── is.js
+│   │           ├── multipart-parser.js
+│   │           └── referrer.js
 │   ├── node-fetch-native
 │   │   ├── dist
 │   │   │   ├── chunks
@@ -28442,6 +29789,12 @@
 │   │   ├── package.json
 │   │   └── readme.md
 │   ├── p-locate
+│   │   ├── index.d.ts
+│   │   ├── index.js
+│   │   ├── license
+│   │   ├── package.json
+│   │   └── readme.md
+│   ├── p-retry
 │   │   ├── index.d.ts
 │   │   ├── index.js
 │   │   ├── license
@@ -29061,6 +30414,99 @@
 │   │   ├── prop-types.js
 │   │   ├── prop-types.min.js
 │   │   └── README.md
+│   ├── protobufjs
+│   │   ├── dist
+│   │   │   ├── light
+│   │   │   │   ├── protobuf.js
+│   │   │   │   ├── protobuf.js.map
+│   │   │   │   ├── protobuf.min.js
+│   │   │   │   └── protobuf.min.js.map
+│   │   │   ├── minimal
+│   │   │   │   ├── protobuf.js
+│   │   │   │   ├── protobuf.js.map
+│   │   │   │   ├── protobuf.min.js
+│   │   │   │   └── protobuf.min.js.map
+│   │   │   ├── protobuf.js
+│   │   │   ├── protobuf.js.map
+│   │   │   ├── protobuf.min.js
+│   │   │   └── protobuf.min.js.map
+│   │   ├── ext
+│   │   │   ├── debug
+│   │   │   │   ├── index.js
+│   │   │   │   └── README.md
+│   │   │   └── descriptor
+│   │   │       ├── index.d.ts
+│   │   │       ├── index.js
+│   │   │       ├── README.md
+│   │   │       └── test.js
+│   │   ├── google
+│   │   │   ├── api
+│   │   │   │   ├── annotations.json
+│   │   │   │   ├── annotations.proto
+│   │   │   │   ├── http.json
+│   │   │   │   └── http.proto
+│   │   │   ├── LICENSE
+│   │   │   ├── protobuf
+│   │   │   │   ├── api.json
+│   │   │   │   ├── api.proto
+│   │   │   │   ├── descriptor.json
+│   │   │   │   ├── descriptor.proto
+│   │   │   │   ├── source_context.json
+│   │   │   │   ├── source_context.proto
+│   │   │   │   ├── type.json
+│   │   │   │   └── type.proto
+│   │   │   └── README.md
+│   │   ├── index.d.ts
+│   │   ├── index.js
+│   │   ├── LICENSE
+│   │   ├── light.d.ts
+│   │   ├── light.js
+│   │   ├── minimal.d.ts
+│   │   ├── minimal.js
+│   │   ├── package.json
+│   │   ├── README.md
+│   │   ├── scripts
+│   │   │   └── postinstall.js
+│   │   ├── src
+│   │   │   ├── common.js
+│   │   │   ├── converter.js
+│   │   │   ├── decoder.js
+│   │   │   ├── encoder.js
+│   │   │   ├── enum.js
+│   │   │   ├── field.js
+│   │   │   ├── index-light.js
+│   │   │   ├── index-minimal.js
+│   │   │   ├── index.js
+│   │   │   ├── mapfield.js
+│   │   │   ├── message.js
+│   │   │   ├── method.js
+│   │   │   ├── namespace.js
+│   │   │   ├── object.js
+│   │   │   ├── oneof.js
+│   │   │   ├── parse.js
+│   │   │   ├── reader_buffer.js
+│   │   │   ├── reader.js
+│   │   │   ├── root.js
+│   │   │   ├── roots.js
+│   │   │   ├── rpc
+│   │   │   │   └── service.js
+│   │   │   ├── rpc.js
+│   │   │   ├── service.js
+│   │   │   ├── tokenize.js
+│   │   │   ├── type.js
+│   │   │   ├── types.js
+│   │   │   ├── typescript.jsdoc
+│   │   │   ├── util
+│   │   │   │   ├── fs.js
+│   │   │   │   ├── longbits.js
+│   │   │   │   ├── minimal.js
+│   │   │   │   └── patterns.js
+│   │   │   ├── util.js
+│   │   │   ├── verifier.js
+│   │   │   ├── wrappers.js
+│   │   │   ├── writer_buffer.js
+│   │   │   └── writer.js
+│   │   └── tsconfig.json
 │   ├── punycode
 │   │   ├── LICENSE-MIT.txt
 │   │   ├── package.json
@@ -29951,6 +31397,17 @@
 │   │   ├── LICENSE
 │   │   ├── package.json
 │   │   └── README.md
+│   ├── retry
+│   │   ├── example
+│   │   │   ├── dns.js
+│   │   │   └── stop.js
+│   │   ├── index.js
+│   │   ├── lib
+│   │   │   ├── retry_operation.js
+│   │   │   └── retry.js
+│   │   ├── License
+│   │   ├── package.json
+│   │   └── README.md
 │   ├── reusify
 │   │   ├── benchmarks
 │   │   │   ├── createNoCodeFunction.js
@@ -29980,6 +31437,12 @@
 │   │   ├── test
 │   │   │   └── index.js
 │   │   └── tsconfig.json
+│   ├── safe-buffer
+│   │   ├── index.d.ts
+│   │   ├── index.js
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   └── README.md
 │   ├── safe-push-apply
 │   │   ├── CHANGELOG.md
 │   │   ├── index.d.ts
@@ -30579,6 +32042,52 @@
 │   │   │   └── tsx.js
 │   │   └── ts-node-plugin
 │   │       └── index.js
+│   ├── supabase
+│   │   ├── dist
+│   │   │   └── supabase.js
+│   │   ├── package.json
+│   │   └── README.md
+│   ├── superjson
+│   │   ├── dist
+│   │   │   ├── accessDeep.d.ts
+│   │   │   ├── accessDeep.js
+│   │   │   ├── accessDeep.js.map
+│   │   │   ├── class-registry.d.ts
+│   │   │   ├── class-registry.js
+│   │   │   ├── class-registry.js.map
+│   │   │   ├── custom-transformer-registry.d.ts
+│   │   │   ├── custom-transformer-registry.js
+│   │   │   ├── custom-transformer-registry.js.map
+│   │   │   ├── double-indexed-kv.d.ts
+│   │   │   ├── double-indexed-kv.js
+│   │   │   ├── double-indexed-kv.js.map
+│   │   │   ├── index.d.ts
+│   │   │   ├── index.js
+│   │   │   ├── index.js.map
+│   │   │   ├── is.d.ts
+│   │   │   ├── is.js
+│   │   │   ├── is.js.map
+│   │   │   ├── pathstringifier.d.ts
+│   │   │   ├── pathstringifier.js
+│   │   │   ├── pathstringifier.js.map
+│   │   │   ├── plainer.d.ts
+│   │   │   ├── plainer.js
+│   │   │   ├── plainer.js.map
+│   │   │   ├── registry.d.ts
+│   │   │   ├── registry.js
+│   │   │   ├── registry.js.map
+│   │   │   ├── transformer.d.ts
+│   │   │   ├── transformer.js
+│   │   │   ├── transformer.js.map
+│   │   │   ├── types.d.ts
+│   │   │   ├── types.js
+│   │   │   ├── types.js.map
+│   │   │   ├── util.d.ts
+│   │   │   ├── util.js
+│   │   │   └── util.js.map
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   └── README.md
 │   ├── supports-color
 │   │   ├── browser.js
 │   │   ├── index.js
@@ -32050,6 +33559,58 @@
 │   │   │           └── index.js
 │   │   ├── package.json
 │   │   └── README.md
+│   ├── web-streams-polyfill
+│   │   ├── dist
+│   │   │   ├── polyfill.es2018.js
+│   │   │   ├── polyfill.es2018.js.map
+│   │   │   ├── polyfill.es2018.min.js
+│   │   │   ├── polyfill.es2018.min.js.map
+│   │   │   ├── polyfill.es2018.mjs
+│   │   │   ├── polyfill.es2018.mjs.map
+│   │   │   ├── polyfill.es6.js
+│   │   │   ├── polyfill.es6.js.map
+│   │   │   ├── polyfill.es6.min.js
+│   │   │   ├── polyfill.es6.min.js.map
+│   │   │   ├── polyfill.es6.mjs
+│   │   │   ├── polyfill.es6.mjs.map
+│   │   │   ├── polyfill.js
+│   │   │   ├── polyfill.js.map
+│   │   │   ├── polyfill.min.js
+│   │   │   ├── polyfill.min.js.map
+│   │   │   ├── polyfill.mjs
+│   │   │   ├── polyfill.mjs.map
+│   │   │   ├── ponyfill.es2018.js
+│   │   │   ├── ponyfill.es2018.js.map
+│   │   │   ├── ponyfill.es2018.mjs
+│   │   │   ├── ponyfill.es2018.mjs.map
+│   │   │   ├── ponyfill.es6.js
+│   │   │   ├── ponyfill.es6.js.map
+│   │   │   ├── ponyfill.es6.mjs
+│   │   │   ├── ponyfill.es6.mjs.map
+│   │   │   ├── ponyfill.js
+│   │   │   ├── ponyfill.js.map
+│   │   │   ├── ponyfill.mjs
+│   │   │   ├── ponyfill.mjs.map
+│   │   │   └── types
+│   │   │       ├── polyfill.d.ts
+│   │   │       ├── ponyfill.d.ts
+│   │   │       ├── ts3.6
+│   │   │       │   ├── polyfill.d.ts
+│   │   │       │   └── ponyfill.d.ts
+│   │   │       └── tsdoc-metadata.json
+│   │   ├── es2018
+│   │   │   └── package.json
+│   │   ├── es6
+│   │   │   └── package.json
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   ├── ponyfill
+│   │   │   ├── es2018
+│   │   │   │   └── package.json
+│   │   │   ├── es6
+│   │   │   │   └── package.json
+│   │   │   └── package.json
+│   │   └── README.md
 │   ├── which
 │   │   ├── bin
 │   │   │   └── node-which
@@ -32105,6 +33666,27 @@
 │   │   ├── LICENSE
 │   │   ├── package.json
 │   │   └── README.md
+│   ├── ws
+│   │   ├── browser.js
+│   │   ├── index.js
+│   │   ├── lib
+│   │   │   ├── buffer-util.js
+│   │   │   ├── constants.js
+│   │   │   ├── event-target.js
+│   │   │   ├── extension.js
+│   │   │   ├── limiter.js
+│   │   │   ├── permessage-deflate.js
+│   │   │   ├── receiver.js
+│   │   │   ├── sender.js
+│   │   │   ├── stream.js
+│   │   │   ├── subprotocol.js
+│   │   │   ├── validation.js
+│   │   │   ├── websocket-server.js
+│   │   │   └── websocket.js
+│   │   ├── LICENSE
+│   │   ├── package.json
+│   │   ├── README.md
+│   │   └── wrapper.mjs
 │   ├── yocto-queue
 │   │   ├── index.d.ts
 │   │   ├── index.js
@@ -32738,25 +34320,44 @@
 ├── postcss.config.js
 ├── prisma
 │   └── schema.prisma
+├── project_tree.txt
 ├── projectmap.txt
 ├── src
 │   ├── app
+│   │   ├── actions.ts
+│   │   ├── api
+│   │   │   ├── chat
+│   │   │   │   └── route.ts
+│   │   │   └── hardware
+│   │   │       └── auth
+│   │   │           └── route.ts
 │   │   ├── globals.css
 │   │   ├── layout.tsx
-│   │   └── page.tsx
+│   │   ├── page.tsx
+│   │   └── settings
+│   │       └── page.tsx
 │   ├── components
 │   │   ├── AIChatWidget.tsx
-│   │   └── layout
-│   │       ├── AppShell.tsx
-│   │       ├── ChartFrame.tsx
-│   │       ├── MetricCard.tsx
-│   │       └── SectionPanel.tsx
+│   │   ├── HardwareLoginForm.tsx
+│   │   ├── layout
+│   │   │   ├── AppShell.tsx
+│   │   │   ├── ChartFrame.tsx
+│   │   │   ├── MetricCard.tsx
+│   │   │   └── SectionPanel.tsx
+│   │   ├── RunoffAnalyticsChart.tsx
+│   │   ├── ThemeProvider.tsx
+│   │   └── ThemeToggle.tsx
 │   ├── lib
 │   │   ├── cultivation.ts
+│   │   ├── db.ts
 │   │   └── environment-sync.ts
 │   └── workers
 │       └── environment-sync.ts
+├── supabase
+│   └── functions
+│       └── telemetry-ingest
+│           └── index.ts
 ├── tailwind.config.ts
 └── tsconfig.json
 
-2733 directories, 30027 files
+2944 directories, 31417 files
