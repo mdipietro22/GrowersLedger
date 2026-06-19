@@ -179,8 +179,8 @@ export default function Page() {
   const effectiveWeight = isSensorDriven ? sensorWeight : currentWeight;
   const effectiveEc = isSensorDriven ? sensorEc : currentEc;
   
-  const currentTemperature = latestTelemetryPacket && typeof latestTelemetryPacket.temperature !== 'undefined' && latestTelemetryPacket.temperature !== null
-    ? Number(latestTelemetryPacket.temperature).toFixed(1) 
+  const currentTemperature = latestTelemetryPacket && (latestTelemetryPacket.temperatureF ?? latestTelemetryPacket.temperature) !== undefined && (latestTelemetryPacket.temperatureF ?? latestTelemetryPacket.temperature) !== null
+    ? Number(latestTelemetryPacket.temperatureF ?? latestTelemetryPacket.temperature).toFixed(1)
     : "78.5";
     
   const currentHumidity = latestTelemetryPacket && typeof latestTelemetryPacket.humidity !== 'undefined' && latestTelemetryPacket.humidity !== null

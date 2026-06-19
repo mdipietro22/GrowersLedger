@@ -1,32 +1,23 @@
-// src/app/dashboard/analytics/page.tsx
 import { prisma } from '@/lib/prisma';
 import RunoffAnalyticsChart from '@/components/RunoffAnalyticsChart';
 
-// Force Next.js to bypass static caching so hardware data updates dynamically
-export const revalidate = 0; 
+export const revalidate = 0;
 
 async function getTelemetryLogs() {
-  const logs = await prisma.$queryRawUnsafe(`
-    SELECT 
-      id, 
-      stage, 
-      runoff_ec, 
-      temperature, 
-      humidity, 
-      vpd,
-      created_at as "loggedAt"
-    FROM public.history_logs
-    ORDER BY created_at DESC
-    LIMIT 24;
-  `) as any[];
+  const packets = await prisma.telemetryPacket.findMany({
+    orderBy: { recordedAt: 'desc' },
+    take: 24,
+  });
 
-  // ⚡ FIXED: Sanitize Prisma Decimal objects into regular plain JavaScript numbers
-  return logs.map(log => ({
-    ...log,
-    runoff_ec: log.runoff_ec ? Number(log.runoff_ec) : 0,
-    temperature: log.temperature ? Number(log.temperature) : null,
-    humidity: log.humidity ? Number(log.humidity) : null,
-    vpd: log.vpd ? Number(log.vpd) : null,
+  return packets.map((packet) => ({
+    id: packet.id,
+    cultivar: packet.source,
+    runoff_ec: packet.runoffEc ? Number(packet.runoffEc) : 0,
+    weight: packet.mediaWeightLbs ? Number(packet.mediaWeightLbs) : 0,
+    temperature: Number(packet.temperatureCelsius) * 9 / 5 + 32,
+    humidity: Number(packet.relativeHumidity),
+    vpd: Number(packet.calculatedVpd),
+    loggedAt: packet.recordedAt,
   }));
 }
 
@@ -34,17 +25,18 @@ export default async function AnalyticsPage() {
   const cleanLogs = await getTelemetryLogs();
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-8 bg-zinc-50 dark:bg-zinc-950 min-h-screen">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">Crop Intelligence</h1>
-          <p className="text-sm text-zinc-500">Live environmental and irrigation runoff logs.</p>
+    <div className="min-h-screen bg-[#0B0F19] p-4 text-zinc-100 md:p-8">
+      <div className="mx-auto max-w-7xl space-y-8">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight text-zinc-50">Crop Intelligence</h1>
+            <p className="text-sm text-zinc-400">Live environmental and irrigation runoff telemetry.</p>
+          </div>
         </div>
-      </div>
 
-      <div className="grid grid-cols-1 gap-6">
-        {/* Pass down the clean, plain object data to the chart component */}
-        <RunoffAnalyticsChart data={cleanLogs} />
+        <div className="grid grid-cols-1 gap-6">
+          <RunoffAnalyticsChart data={cleanLogs} />
+        </div>
       </div>
     </div>
   );

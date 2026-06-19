@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { db } from "@/lib/db"; // Make sure this matches your project's Prisma import path
 
 export const controllerReadingSchema = z.object({
   controllerId: z.string().min(1),
@@ -36,23 +35,34 @@ export async function fetchControllerReading(endpoint: string, apiKey: string): 
  * 2. CROP-STEERING TELEMETRY WRITER
  */
 export async function saveTelemetryToDatabase(reading: ControllerReading) {
-  const historyLogClient = (db as any).historyLog;
-  if (!historyLogClient) {
-    console.warn("Database client not synced yet.");
+  const apiKey = process.env.TELEMETRY_EDGE_API_KEY ?? process.env.CONTROLLER_TOKEN;
+  if (!apiKey) {
+    console.warn("Telemetry worker skipped: missing TELEMETRY_EDGE_API_KEY or CONTROLLER_TOKEN.");
     return;
   }
 
-  await historyLogClient.create({
-    data: {
-      stage: "VEG",
+  const response = await fetch(`${getTelemetryFunctionUrl()}?api_key=${encodeURIComponent(apiKey)}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${getSupabaseFunctionKey()}`,
+    },
+    body: JSON.stringify({
+      api_key: apiKey,
+      controllerId: reading.controllerId,
+      temperatureF: reading.temperatureF,
+      humidity: reading.humidity,
       vpd: reading.vpd,
-      dry_back: 0,
-      runoff_ec: 0,
-      user_id: "94030fb8-4830-4a0f-8b35-4c2aa49c156f",
-      notes: `Automated Telemetry Sync: Temp ${reading.temperatureF}°F | RH ${reading.humidity}%`,
-      created_at: reading.recordedAt ? new Date(reading.recordedAt) : new Date(),
-    }
+      recordedAt: reading.recordedAt,
+      source: "environment-sync-worker",
+    }),
+    cache: "no-store",
   });
+
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null);
+    throw new Error(payload?.error ?? `Telemetry worker Edge ingestion failed with ${response.status}`);
+  }
 }
 
 /**
@@ -73,4 +83,24 @@ export async function generateMockTelemetrySnapshot() {
 
   console.log("📡 Generating mock cultivation telemetry snapshot:", mockReading);
   await saveTelemetryToDatabase(mockReading);
+}
+
+function getTelemetryFunctionUrl() {
+  const explicitUrl = process.env.SUPABASE_TELEMETRY_INGEST_URL;
+  if (explicitUrl) return explicitUrl;
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
+  if (!supabaseUrl) {
+    throw new Error("Missing SUPABASE_URL or NEXT_PUBLIC_SUPABASE_URL for telemetry ingestion.");
+  }
+
+  return `${supabaseUrl.replace(/\/$/, "")}/functions/v1/telemetry-ingest`;
+}
+
+function getSupabaseFunctionKey() {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_ANON_KEY;
+  if (!key) {
+    throw new Error("Missing SUPABASE_SERVICE_ROLE_KEY or SUPABASE_ANON_KEY for Edge Function invocation.");
+  }
+  return key;
 }

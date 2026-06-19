@@ -3,7 +3,6 @@
 
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
-import { generateMockTelemetrySnapshot } from "@/workers/environment-sync";
 import { TelemetryClientMatrix } from "@/lib/telemetry-clients";
 
 /**
@@ -11,18 +10,23 @@ import { TelemetryClientMatrix } from "@/lib/telemetry-clients";
  * Cleanly coerces Decimal fields to standard numbers and satisfies frontend type expectations.
  */
 export async function getDashboardData() {
-  try {
-    await generateMockTelemetrySnapshot();
-  } catch (err) {
-    console.error("Telemetry heartbeat pass through:", err);
-  }
-
   const rawLogs = await db.historyLog.findMany({
+    where: {
+      stage: {
+        not: "Telemetry Rollup"
+      }
+    },
     orderBy: { created_at: "desc" },
     take: 30,
   }) || [];
 
+  const rawTelemetryPackets = await db.telemetryPacket.findMany({
+    orderBy: { recordedAt: "desc" },
+    take: 60,
+  }) || [];
+
   const chronologicalLogs = [...rawLogs].reverse();
+  const chronologicalTelemetry = [...rawTelemetryPackets].reverse();
 
   return {
     dryBackLogs: chronologicalLogs.map((log) => {
@@ -42,13 +46,15 @@ export async function getDashboardData() {
       };
     }) as any[],
 
-    // FIX: Map database column metrics directly to the array output 
-    environmentReadings: chronologicalLogs.map((log) => ({
-      id: log.id,
-      temperature: log.temperature ? Number(log.temperature) : 78.5, 
-      humidity: log.humidity ? Number(log.humidity) : 60,     
-      vpd: log.vpd ? Number(log.vpd) : 1.2,
-      recordedAt: log.created_at ? new Date(log.created_at).toISOString() : new Date().toISOString()
+    environmentReadings: chronologicalTelemetry.map((packet) => ({
+      id: packet.id,
+      temperatureF: Number(packet.temperatureCelsius) * 9 / 5 + 32,
+      temperature: Number(packet.temperatureCelsius) * 9 / 5 + 32,
+      humidity: Number(packet.relativeHumidity),
+      vpd: Number(packet.calculatedVpd),
+      runoff_ec: packet.runoffEc ? Number(packet.runoffEc) : 0,
+      dry_back: packet.mediaWeightLbs ? Number(packet.mediaWeightLbs) : null,
+      recordedAt: packet.recordedAt ? new Date(packet.recordedAt).toISOString() : new Date().toISOString()
     })) as any[]
   };
 }
@@ -247,18 +253,16 @@ export async function forceHardwareTelemetrySync(brand: string) {
       return { success: false, error: `Live endpoint integrations for ${brand} are coming soon.` };
     }
 
-    // 💾 COMMIT THE GENUINE RAW SENSOR READING DIRECTLY INTO YOUR PRISMA DATABASE HISTORY LOG
-    await db.historyLog.create({
-      data: {
-        stage: "Live Telemetry Sink",
-        dry_back: 0, // This table tracks drybacks and environments; default dryback to neutral
-        runoff_ec: 0,
-        vpd: liveMetrics.vpd,
-        // If your database history schema supports explicit air temp / humidity parameters, map them here:
-        // temp_f: liveMetrics.temperatureF,
-        // humidity: liveMetrics.humidity,
-        user_id: undefined
-      } as any
+    if (!profile.controllerToken) {
+      return { success: false, error: "Missing controller token for Edge telemetry ingestion." };
+    }
+
+    await ingestTelemetryViaEdgeFunction({
+      apiKey: profile.controllerToken,
+      brand,
+      temperatureF: liveMetrics.temperatureF,
+      humidity: liveMetrics.humidity,
+      vpd: liveMetrics.vpd,
     });
 
     // Revalidate Next.js cache rings so charts render the live hardware line instantly
@@ -277,4 +281,55 @@ export async function forceHardwareTelemetrySync(brand: string) {
       error: error.message || "Failed to parse streaming credentials against manufacturer gateway." 
     };
   }
+}
+
+async function ingestTelemetryViaEdgeFunction(payload: {
+  apiKey: string;
+  brand: string;
+  temperatureF: number;
+  humidity: number;
+  vpd: number;
+}) {
+  const edgeUrl = getTelemetryFunctionUrl();
+  const response = await fetch(`${edgeUrl}?api_key=${encodeURIComponent(payload.apiKey)}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${getSupabaseFunctionKey()}`,
+    },
+    body: JSON.stringify({
+      api_key: payload.apiKey,
+      brand: payload.brand,
+      temperatureF: payload.temperatureF,
+      humidity: payload.humidity,
+      vpd: payload.vpd,
+      source: "manual-hardware-sync",
+    }),
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    const errorPayload = await response.json().catch(() => null);
+    throw new Error(errorPayload?.error ?? `Edge ingestion failed with ${response.status}`);
+  }
+}
+
+function getTelemetryFunctionUrl() {
+  const explicitUrl = process.env.SUPABASE_TELEMETRY_INGEST_URL;
+  if (explicitUrl) return explicitUrl;
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
+  if (!supabaseUrl) {
+    throw new Error("Missing SUPABASE_URL or NEXT_PUBLIC_SUPABASE_URL for telemetry ingestion.");
+  }
+
+  return `${supabaseUrl.replace(/\/$/, "")}/functions/v1/telemetry-ingest`;
+}
+
+function getSupabaseFunctionKey() {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_ANON_KEY;
+  if (!key) {
+    throw new Error("Missing SUPABASE_SERVICE_ROLE_KEY or SUPABASE_ANON_KEY for Edge Function invocation.");
+  }
+  return key;
 }

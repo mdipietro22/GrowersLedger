@@ -69,8 +69,28 @@ model UserProfile {
   // Relations
   history_logs       HistoryLog[]
   grow_rooms         GrowRoom[]
+  hardware_tokens    UserHardwareToken[]
 
   @@map("profiles")
+  @@schema("public")
+}
+
+model UserHardwareToken {
+  id               String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId           String      @map("user_id") @db.Uuid
+  providerBrand    String      @map("provider_brand")
+  hardwareApiToken String      @map("hardware_api_token")
+  currentDeviceId  String?     @map("current_device_id")
+  isActive         Boolean     @default(true) @map("is_active")
+  createdAt        DateTime    @default(dbgenerated("timezone('utc'::text, now())")) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime    @default(dbgenerated("timezone('utc'::text, now())")) @map("updated_at") @db.Timestamptz(6)
+  profileId        String?     @unique @map("profile_id") @db.Uuid
+  revokedAt        DateTime?   @map("revoked_at") @db.Timestamptz(6)
+  profile          UserProfile? @relation(fields: [profileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([userId, providerBrand], map: "unique_user_provider")
+  @@index([userId], map: "idx_hardware_tokens_user_tier")
+  @@map("user_hardware_tokens")
   @@schema("public")
 }
 
