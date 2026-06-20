@@ -1,6 +1,9 @@
+//src/spabase/functions/hardware-auth/index.ts
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
 import { z } from "https://esm.sh/zod@3.25.64";
+import { encryptSecret } from "../_shared/crypto.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -23,6 +26,10 @@ serve(async (req) => {
   }
 
   try {
+    const encryptedPassword = await encryptSecret(body.password);
+
+
+
     const body = hardwareAuthSchema.parse(await req.json());
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
@@ -42,7 +49,7 @@ serve(async (req) => {
       .update({
         controller_brand: body.controllerBrand ?? "hardware-hub",
         controller_username: body.username,
-        controller_password: body.password,
+        controller_password: encryptedPassword,
         controller_token: dynamicSessionToken,
         has_climate_hub: true,
       })

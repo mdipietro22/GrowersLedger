@@ -1,3 +1,5 @@
+//src/supabase/functions/telemetry-ingest/index.ts
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
 import { z } from "https://esm.sh/zod@3.25.64";
@@ -102,6 +104,7 @@ serve(async (req) => {
     const { data, error } = await supabaseClient
       .from("telemetry_packets")
       .insert([{
+        user_id: profileId,
         facility_id: facilityId,
         room_id: roomId,
         profile_id: profileId,
@@ -171,16 +174,15 @@ function extractToken(
 }
 
 async function resolveProfileId(supabaseClient: SupabaseClient, token: string) {
-  const { data: tokenRecord, error: tokenError } = await supabaseClient
+  const { data: tokenRecord } = await supabaseClient
     .from("user_hardware_tokens")
-    .select("profile_id")
+    .select("user_id")
     .eq("hardware_api_token", token)
     .eq("is_active", true)
     .is("revoked_at", null)
-    .maybeSingle();
+    .single();
 
-  if (!tokenError && tokenRecord?.profile_id) {
-    return tokenRecord.profile_id as string;
+    return tokenRecord?.user_id ?? null;
   }
 
   const { data: profileRecord, error: profileError } = await supabaseClient

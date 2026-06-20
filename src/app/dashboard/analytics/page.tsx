@@ -1,42 +1,45 @@
 import { prisma } from '@/lib/prisma';
 import RunoffAnalyticsChart from '@/components/RunoffAnalyticsChart';
+import { getRequiredUserId } from '@/lib/session';
+import { parseGrowStage } from '@/lib/telemetry-clients';
 
 export const revalidate = 0;
 
-async function getTelemetryLogs() {
-  const packets = await prisma.telemetryPacket.findMany({
-    orderBy: { recordedAt: 'desc' },
-    take: 24,
+async function getAnalyticsData() {
+  const userId = await getRequiredUserId();
+  
+  // Fetch room configuration
+  const room = await prisma.growRoom.findFirst({
+    where: { user_id: userId },
+    select: { stage: true }
   });
 
-  return packets.map((packet) => ({
-    id: packet.id,
-    cultivar: packet.source,
-    runoff_ec: packet.runoffEc ? Number(packet.runoffEc) : 0,
-    weight: packet.mediaWeightLbs ? Number(packet.mediaWeightLbs) : 0,
-    temperature: Number(packet.temperatureCelsius) * 9 / 5 + 32,
-    humidity: Number(packet.relativeHumidity),
-    vpd: Number(packet.calculatedVpd),
-    loggedAt: packet.recordedAt,
-  }));
+  // Fetch telemetry
+  const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const packets = await prisma.telemetryPacket.findMany({
+    where: { userId, recordedAt: { gte: twentyFourHoursAgo } },
+    orderBy: { recordedAt: 'asc' },
+  });
+
+  return {
+    cleanLogs: packets.map((p) => ({
+      id: p.id,
+      runoff_ec: p.runoffEc ? Number(p.runoffEc) : 0,
+      weight: p.mediaWeightLbs ? Number(p.mediaWeightLbs) : 0,
+      loggedAt: p.recordedAt,
+    })),
+    stage: parseGrowStage(room?.stage)
+  };
 }
 
 export default async function AnalyticsPage() {
-  const cleanLogs = await getTelemetryLogs();
+  const { cleanLogs, stage } = await getAnalyticsData();
 
   return (
-    <div className="min-h-screen bg-[#0B0F19] p-4 text-zinc-100 md:p-8">
-      <div className="mx-auto max-w-7xl space-y-8">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight text-zinc-50">Crop Intelligence</h1>
-            <p className="text-sm text-zinc-400">Live environmental and irrigation runoff telemetry.</p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-6">
-          <RunoffAnalyticsChart data={cleanLogs} />
-        </div>
+    <div className="min-h-screen bg-[#0B0F19] p-8">
+      <div className="max-w-7xl mx-auto space-y-6">
+        <h1 className="text-2xl font-bold text-white">Crop Intelligence</h1>
+        <RunoffAnalyticsChart data={cleanLogs} stage={stage} />
       </div>
     </div>
   );
