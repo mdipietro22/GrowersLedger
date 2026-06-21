@@ -1,5 +1,4 @@
-//src/app/settings/page.tsx
-
+// src/app/settings/page.tsx
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
@@ -30,10 +29,9 @@ import {
   deleteCustomBlueprint, 
   getUserProfile, 
   updateUserProfile,
-  forceHardwareTelemetrySync
 } from "@/app/actions";
-import { validateHardwareCredentials } from "@/app/actions";
 import { createClient } from "@supabase/supabase-js";
+
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -65,6 +63,8 @@ export default function SettingsPage() {
     { id: "trolmaster", name: "TrolMaster Hydro-X", authType: "token", description: "Connect via direct OpenAPI application cluster registration tokens." },
     { id: "custom-hub", name: "Custom DIY / Webhook Hub", authType: "token", description: "Inject JSON data streams directly via local network webhook triggers." }
   ];
+
+  const selectedBrandConfig = hardwareBrands.find(b => b.id === controllerBrand);
 
   const loadProfileAndBlueprints = useCallback(async () => {
     setLoading(true);
@@ -101,95 +101,37 @@ export default function SettingsPage() {
     await updateUserProfile({ activeFeedLine: id });
   }
 
+  // ✅ FIXED: Safely maps credential state directly to your verified tenant profile payload
   async function handleSaveHardwareSettings(e: React.FormEvent) {
     e.preventDefault();
     setSavingHardware(true);
     
     try {
-      // 1. Authenticate the active user session directly via Supabase Auth
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("No active session initialized.");
   
       const isBrandMapped = controllerBrand.trim() !== "";
       
-      if (isBrandMapped) {
-        // Package up the current inputs
-        let targetCredentials: Record<string, string> = {};
-        if (selectedBrandConfig?.authType === "token") {
-          targetCredentials = { hardware_api_token: controllerToken.trim() };
-        } else {
-          targetCredentials = {
-            username: controllerUsername.trim(),
-            password: controllerPassword.trim()
-          };
-        }
+      const profilePayload: any = {
+        hasClimateHub: isBrandMapped,
+        controllerBrand: isBrandMapped ? controllerBrand : "",
+        controllerToken: isBrandMapped ? controllerToken.trim() : "",
+        controllerUsername: isBrandMapped ? controllerUsername.trim() : "",
+        controllerPassword: isBrandMapped ? controllerPassword.trim() : ""
+      };
 
-      // We ping the brand API immediately to verify the inputs are pristine
-      const validation = await validateHardwareCredentials(controllerBrand, targetCredentials);
-      
-      if (!validation.success) {
-        // Halt execution and alert the user without saving garbage data to your DB
-        alert(`❌ Authentication Failed: ${validation.error}`);
-        setSavingHardware(false);
-        return; 
-      }
+      await updateUserProfile(profilePayload);
 
-// If validation succeeds, proceed with saving to user_hardware_connections
-const { error: upsertError } = await supabase
-.from('user_hardware_connections')
-.upsert({
-  user_id: user.id,
-  provider_id: controllerBrand,
-  credentials: targetCredentials,
-  is_active: true,
-  updated_at: new Date().toISOString()
-}, {
-  onConflict: 'user_id,provider_id'
-});
-
-if (upsertError) throw upsertError;
-} else {
-await supabase
-.from('user_hardware_connections')
-.update({ is_active: false })
-.eq('user_id', user.id);
-}
-      
-await updateUserProfile({
-  hasClimateHub: isBrandMapped,
-  controllerBrand: isBrandMapped ? controllerBrand : "",
-});
-
-setHasClimateHub(isBrandMapped);
-alert(`⚡ Connection verified and active! Your ${selectedBrandConfig?.name} integration is completely operational.`);
-await loadProfileAndBlueprints();
-} catch (err: any) {
-console.error(err);
-alert(`System error: ${err.message}`);
-} finally {
-setSavingHardware(false);
-}
-}
-
-// --- MANUAL TELEMETRY PULL FUNCTION ---
-const [syncingNow, setSyncingNow] = useState(false);
-async function handleManualHardwarePull() {
-  setSyncingNow(true);
-  try {
-    const result = await forceHardwareTelemetrySync(controllerBrand);
-    if (result.success) {
-      alert(`⚡ Sync Complete! Pulled fresh climate data from your ${hardwareBrands.find(b => b.id === controllerBrand)?.name || 'device'} gateway at ${result.timestamp}. Check your main dashboard room chart!`);
-      // Reload parameters cleanly to show live changes
+      setHasClimateHub(isBrandMapped);
+      alert(`⚡ Connection configuration saved successfully! Tenant telemetry sync parameters updated.`);
       await loadProfileAndBlueprints();
-    } else {
-      alert(`Sync Failure: ${result.error}`);
+    } catch (err: any) {
+      console.error(err);
+      alert(`System error saving connection: ${err.message}`);
+    } finally {
+      setSavingHardware(false);
     }
-  } catch (err) {
-    alert("Failed to reach data gateway pipelines.");
-  } finally {
-    setSyncingNow(false);
   }
-}
 
   const allSchedules = [
     ...commercialFeedSchedules.map(s => {
@@ -264,8 +206,6 @@ async function handleManualHardwarePull() {
     }
   }
 
-  const selectedBrandConfig = hardwareBrands.find(b => b.id === controllerBrand);
-
   return (
     <AppShell>
       <div className="space-y-6 relative">
@@ -278,7 +218,7 @@ async function handleManualHardwarePull() {
         {/* TABS */}
         <div className="border-b border-slate-200 dark:border-zinc-800">
           <nav className="-mb-px flex space-x-8">
-            {["hardware", "nutrients", "supplies"].map((tab) => {
+            {["hardware", "nutrients"].map((tab) => {
               const isActive = activeTab === tab;
               return (
                 <button
@@ -290,7 +230,7 @@ async function handleManualHardwarePull() {
                       : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200"
                   }`}
                 >
-                  {tab === "nutrients" ? "Nutrient Feed Library" : tab === "hardware" ? "Hardware Connections" : "Purchases & Supplies"}
+                  {tab === "nutrients" ? "Nutrient Feed Library" : "Hardware Connections"}
                 </button>
               );
             })}
@@ -313,60 +253,42 @@ async function handleManualHardwarePull() {
               ) : (
                 <form onSubmit={handleSaveHardwareSettings} className="space-y-8">
                   
-{/* LIVE HARDWARE INTEGRATION STATUS COMPONENT */}
-<div className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all ${
-       controllerBrand 
-         ? "bg-emerald-50/50 dark:bg-emerald-950/10 border-emerald-200 dark:border-emerald-900/40" 
-         : "bg-slate-50 dark:bg-zinc-900/40 border-slate-200 dark:border-zinc-800"
-     }`}>
-       <div className="flex items-center gap-3">
-         <div className={`p-2.5 rounded-lg border shrink-0 ${
-           controllerBrand 
-             ? "bg-emerald-500 text-white border-emerald-400" 
-             : "bg-slate-200 dark:bg-zinc-800 text-slate-400 dark:text-zinc-500 border-transparent"
-         }`}>
-           <Radio className={`size-5 ${controllerBrand ? "animate-pulse" : ""}`} />
-         </div>
-         <div>
-           <h4 className="text-sm font-bold text-slate-900 dark:text-zinc-100">
-             {controllerBrand ? `${hardwareBrands.find(b => b.id === controllerBrand)?.name} Active` : "No Hardware Channels Mapped"}
-           </h4>
-           <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-             {controllerBrand 
-               ? `Receiving continuous aggregated data packets from your verified ${hardwareBrands.find(b => b.id === controllerBrand)?.name} profile layout.` 
-               : "System execution currently running using standard manual ambient condition charting."
-             }
-           </p>
-         </div>
-       </div>
-       
-       {/* DYNAMIC ACTION TRIGGER AND STATUS PILL GRID */}
-       <div className="flex items-center gap-2 self-end sm:self-auto">
-         {controllerBrand && (
-           <>
-             <button
-               type="button"
-               onClick={handleManualHardwarePull}
-               disabled={syncingNow}
-               className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-zinc-200 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 px-3 py-1.5 rounded-md border border-slate-200 dark:border-zinc-800 shadow-sm transition-all cursor-pointer disabled:opacity-50"
-             >
-               <Cpu className={`size-3.5 ${syncingNow ? "animate-spin" : ""}`} />
-               {syncingNow ? "Pulling Stream..." : "Sync Device Now"}
-             </button>
-             
-             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-100/60 dark:bg-emerald-950/40 px-2.5 py-1.5 rounded-full border border-emerald-200/40 shrink-0">
-               <span className="size-2 rounded-full bg-emerald-500 animate-ping" />
-               Connected
-             {syncErrorMessage && (
-              <p className="text-xs text-red-500 font-medium mt-1">
-                ⚠️ Syncing halted: Your provider API rejected your login. Please update your connection keys.
-              </p>
-              )}             
-              </span>
-           </>
-         )}
-       </div>
-     </div>
+                  {/* LIVE HARDWARE INTEGRATION STATUS COMPONENT */}
+                  <div className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all ${
+                    controllerBrand 
+                      ? "bg-emerald-50/50 dark:bg-emerald-950/10 border-emerald-200 dark:border-emerald-900/40" 
+                      : "bg-slate-50 dark:bg-zinc-900/40 border-slate-200 dark:border-zinc-800"
+                  }`}>
+                    <div className="flex items-center gap-3">
+                      <div className={`p-2.5 rounded-lg border shrink-0 ${
+                        controllerBrand 
+                          ? "bg-emerald-500 text-white border-emerald-400" 
+                          : "bg-slate-200 dark:bg-zinc-800 text-slate-400 dark:text-zinc-500 border-transparent"
+                      }`}>
+                        <Radio className={`size-5 ${controllerBrand ? "animate-pulse" : ""}`} />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-bold text-slate-900 dark:text-zinc-100">
+                          {controllerBrand ? `${hardwareBrands.find(b => b.id === controllerBrand)?.name} Mapped` : "No Hardware Channels Mapped"}
+                        </h4>
+                        <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                          {controllerBrand 
+                            ? `Local profile set for ${hardwareBrands.find(b => b.id === controllerBrand)?.name}. Submit authentication data below to sync.` 
+                            : "System execution currently running using standard manual ambient condition charting."
+                          }
+                        </p>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center gap-2 self-end sm:self-auto">
+                      {controllerBrand && (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-100/60 dark:bg-emerald-950/40 px-2.5 py-1.5 rounded-full border border-emerald-200/40 shrink-0">
+                          <span className="size-2 rounded-full bg-emerald-500" />
+                          Ready
+                        </span>
+                      )}
+                    </div>
+                  </div>
 
                   {/* STEP 1: SELECT HARDWARE SMART PLATFORM */}
                   <div className="space-y-3">
@@ -610,13 +532,15 @@ async function handleManualHardwarePull() {
               <div className="p-6 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
                 <div>
                   <h2 className="text-xl font-bold text-slate-900 dark:text-zinc-100">
-                    {editingSchedule.brand ? "Edit Recipe parts" : "New Formulation Parameters"}
+                    {editingSchedule.brand ? "Edit Recipe Parts" : "New Formulation Parameters"}
                   </h2>
                   <p className="text-sm text-slate-500 dark:text-zinc-400">
-                    {editingSchedule.brand ? `${editingSchedule.brand} (${editingSchedule.stage})` : "Configure brand matrix properties"}
+                    {editingSchedule.brand ? `${editingSchedule.brand} (${editingSchedule.stage || "All Cycles"})` : "Configure brand matrix properties"}
                   </p>
                 </div>
-                <button onClick={() => setEditingSchedule(null)} className="p-2 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-full cursor-pointer"><X className="size-5 text-slate-500 dark:text-zinc-400" /></button>
+                <button onClick={() => setEditingSchedule(null)} className="p-2 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-full cursor-pointer">
+                  <X className="size-5 text-slate-500 dark:text-zinc-400" />
+                </button>
               </div>
 
               <div className="flex-1 overflow-y-auto p-6 space-y-6">
@@ -632,97 +556,93 @@ async function handleManualHardwarePull() {
                     />
                   </div>
                   <div className="space-y-1 col-span-2 sm:col-span-1">
-                    <label className="text-xs font-bold uppercase text-slate-400 dark:text-zinc-400">Cultivation Stage</label>
-                    <input 
-                      type="text"
-                      placeholder="e.g., Late Flower"
-                      value={editingSchedule.stage} 
-                      onChange={(e) => setEditingSchedule({...editingSchedule, stage: e.target.value})}
-                      className="w-full rounded-md border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 p-2 text-sm outline-none focus:border-canopy text-slate-900 dark:text-zinc-100"
-                    />
-                  </div>
-                  <div className="space-y-1 col-span-2 sm:col-span-1">
                     <label className="text-xs font-bold uppercase text-slate-400 dark:text-zinc-400">Target EC Baseline</label>
                     <input 
-                      type="number" step="0.1"
+                      type="number"
+                      step="0.1"
+                      placeholder="2.0"
                       value={editingSchedule.targetEc} 
-                      onChange={(e) => setEditingSchedule({...editingSchedule, targetEc: parseFloat(e.target.value) || 0})}
+                      onChange={(e) => setEditingSchedule({...editingSchedule, targetEc: Number(e.target.value)})}
                       className="w-full rounded-md border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 p-2 text-sm outline-none focus:border-canopy text-slate-900 dark:text-zinc-100"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-3">
-                  <label className="text-xs font-bold uppercase text-slate-400 dark:text-zinc-400">Nutrient Components (mL/gal)</label>
-                  {editingSchedule.doses?.map((dose: any, idx: number) => (
-                    <div key={idx} className="flex gap-2 items-center">
-                      <input 
-                        value={dose.product} 
-                        onChange={(e) => {
-                          const newDoses = [...editingSchedule.doses];
-                          newDoses[idx].product = e.target.value;
-                          setEditingSchedule({...editingSchedule, doses: newDoses});
-                        }}
-                        className="flex-1 rounded-md border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 p-2 text-sm text-slate-900 dark:text-zinc-100"
-                      />
-                      <input 
-                        type="number" step="0.1"
-                        value={dose.mlPerGallon} 
-                        onChange={(e) => {
-                          const newDoses = [...editingSchedule.doses];
-                          newDoses[idx].mlPerGallon = parseFloat(e.target.value) || 0;
-                          setEditingSchedule({...editingSchedule, doses: newDoses});
-                        }}
-                        className="w-20 rounded-md border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 p-2 text-sm text-center text-slate-900 dark:text-zinc-100"
-                      />
-                      <button 
-                        type="button"
-                        onClick={() => {
-                          const newDoses = editingSchedule.doses.filter((_: any, i: number) => i !== idx);
-                          setEditingSchedule({...editingSchedule, doses: newDoses});
-                        }}
-                        className="p-2 text-slate-400 hover:text-red-500 cursor-pointer"
-                      >
-                        <Trash2 className="size-4" />
-                      </button>
-                    </div>
-                  ))}
-                  <button 
-                    type="button"
-                    onClick={() => setEditingSchedule({...editingSchedule, doses: [...(editingSchedule.doses || []), { product: "New Additive", mlPerGallon: 0 }]})}
-                    className="w-full py-2 border-2 border-dashed border-slate-200 dark:border-zinc-800 rounded-md text-xs font-semibold text-slate-400 hover:border-canopy hover:text-canopy transition-colors cursor-pointer"
-                  >
-                    + Add Nutrient Part
-                  </button>
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-bold uppercase text-slate-400 dark:text-zinc-400">Concentrate Part Ratios (ml / Gal)</label>
+                    <button
+                      type="button"
+                      onClick={() => setEditingSchedule({
+                        ...editingSchedule,
+                        doses: [...editingSchedule.doses, { product: "", mlPerGallon: 0 }]
+                      })}
+                      className="text-xs font-bold text-canopy dark:text-emerald-400 flex items-center gap-1 cursor-pointer"
+                    >
+                      <Plus className="size-3" /> Add Part
+                    </button>
+                  </div>
+
+                  <div className="space-y-2">
+                    {editingSchedule.doses?.map((dose: any, index: number) => (
+                      <div key={index} className="flex items-center gap-2">
+                        <input 
+                          type="text"
+                          placeholder="e.g., Core / Bloom"
+                          value={dose.product}
+                          onChange={(e) => {
+                            const newDoses = [...editingSchedule.doses];
+                            newDoses[index].product = e.target.value;
+                            setEditingSchedule({...editingSchedule, doses: newDoses});
+                          }}
+                          className="flex-1 rounded-md border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 p-2 text-sm outline-none text-slate-900 dark:text-zinc-100"
+                        />
+                        <input 
+                          type="number"
+                          step="0.1"
+                          placeholder="4.0"
+                          value={dose.mlPerGallon}
+                          onChange={(e) => {
+                            const newDoses = [...editingSchedule.doses];
+                            newDoses[index].mlPerGallon = Number(e.target.value);
+                            setEditingSchedule({...editingSchedule, doses: newDoses});
+                          }}
+                          className="w-20 rounded-md border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 p-2 text-sm outline-none text-slate-900 dark:text-zinc-100"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const newDoses = editingSchedule.doses.filter((_: any, i: number) => i !== index);
+                            setEditingSchedule({...editingSchedule, doses: newDoses});
+                          }}
+                          className="p-2 text-slate-400 hover:text-red-500 cursor-pointer"
+                        >
+                          <X className="size-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              <div className="p-6 border-t border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900/50 flex items-center justify-between gap-3">
-                {editingSchedule.isCustom ? (
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(editingSchedule.id)}
-                    className="px-4 py-2.5 rounded-md border border-red-200 dark:border-red-900/40 bg-red-50 dark:bg-red-950/20 text-xs font-bold text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-950/50 transition-colors flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Trash2 className="size-4" /> Delete Profile
-                  </button>
-                ) : (
-                  <div className="text-[11px] text-slate-400 dark:text-zinc-500 max-w-[150px] font-medium leading-tight">
-                    Locked system default recipe template.
-                  </div>
-                )}
-
+              <div className="p-6 border-t border-slate-200 dark:border-zinc-800 flex justify-end gap-3 bg-slate-50 dark:bg-zinc-950/20">
                 <button 
-                  type="button"
-                  onClick={handleSave}
-                  className="flex-1 max-w-xs bg-canopy dark:bg-emerald-600 text-white py-2.5 rounded-md font-bold text-sm flex items-center justify-center gap-2 hover:opacity-90 shadow-lg shadow-emerald-500/10 cursor-pointer"
+                  onClick={() => setEditingSchedule(null)}
+                  className="px-4 py-2 text-sm font-medium border border-slate-200 dark:border-zinc-800 rounded-md text-slate-700 dark:text-zinc-300 bg-white dark:bg-zinc-900 cursor-pointer"
                 >
-                  <Save className="size-4" /> Save Recipe Changes
+                  Cancel
+                </button>
+                <button 
+                  onClick={handleSave}
+                  className="px-4 py-2 text-sm font-bold bg-canopy dark:bg-emerald-600 text-white rounded-md flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Save className="size-4" /> Save Recipe
                 </button>
               </div>
             </div>
           </div>
         )}
+
       </div>
     </AppShell>
   );
