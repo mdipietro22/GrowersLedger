@@ -72,6 +72,7 @@ model UserProfile {
 model UserHardwareToken {
   id               String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId           String       @map("user_id") @db.Uuid
+  tokenHash        String       @unique @map("token_hash")
   providerBrand    String       @map("provider_brand") @db.VarChar(50)
   hardwareApiToken String       @map("hardware_api_token")
   currentDeviceId  String?      @map("current_device_id") @db.VarChar(100)
@@ -82,6 +83,7 @@ model UserHardwareToken {
   revokedAt        DateTime?    @map("revoked_at") @db.Timestamptz(6)
   profile          UserProfile? @relation(fields: [profileId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   users            users        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  lastUsedAt       DateTime?    @map("last_used_at")
 
   @@unique([userId, providerBrand], map: "unique_user_provider")
   @@map("user_hardware_tokens")
@@ -751,4 +753,34 @@ enum one_time_token_type {
   phone_change_token
 
   @@schema("auth")
+}
+
+model IntegrationProvider {
+  id        String   @id
+  name      String
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Link relation back to user connections
+  connections UserHardwareConnection[]
+
+  @@map("integration_providers")
+  @@schema("public") 
+}
+
+model UserHardwareConnection {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  providerId     String    @map("provider_id")
+  ingestionToken String    @unique @map("ingestion_token")
+  isActive       Boolean   @default(true) @map("is_active")
+  lastSyncAt     DateTime? @map("last_sync_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @default(now()) @map("updated_at")
+
+  provider       IntegrationProvider @relation(fields: [providerId], references: [id])
+
+  @@unique([userId, providerId], map: "unique_user_provider_connection")
+  @@map("user_hardware_connections")
+  @@schema("public")
 }

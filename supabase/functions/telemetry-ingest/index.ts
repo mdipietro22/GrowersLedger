@@ -6,7 +6,7 @@ import { z } from "https://esm.sh/zod@3.25.64";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-api-key",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
@@ -51,6 +51,8 @@ serve(async (req) => {
   }
 
   try {
+    // SECURE INITIALIZATION: Service Role key bypasses RLS safely because 
+    // we explicitly validate the hardware token right below.
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
@@ -123,7 +125,10 @@ serve(async (req) => {
 
     await supabaseClient
       .from("user_hardware_tokens")
-      .update({ updated_at: new Date().toISOString() })
+      .update({ 
+        last_seen_at: new Date().toISOString(),
+        updated_at: new Date().toISOString() 
+      })
       .eq("hardware_api_token", token)
       .eq("is_active", true)
       .is("revoked_at", null);
@@ -147,9 +152,13 @@ serve(async (req) => {
       timestamp: data.recorded_at,
     }, 201);
   } catch (err) {
+    console.error("Ingestion crash details:", err);
     const message = err instanceof Error ? err.message : "Unknown telemetry ingestion error.";
     const isValidationError = err instanceof z.ZodError;
-    return json({ error: isValidationError ? "Invalid telemetry payload." : message }, isValidationError ? 400 : 500);
+
+    return json({ error: isValidationError ? "Invalid telemetry payload." : message,
+      details: err // <--- This will dump the exact database error/column mismatch to your terminal
+    }, isValidationError ? 400 : 500);
   }
 });
 
@@ -158,6 +167,7 @@ function extractToken(
   url: URL,
   body: Record<string, string | number | boolean | undefined>,
 ): string | undefined {
+  const apiKey = req.headers.get("x-api-key");
   const authHeader = req.headers.get("authorization");
   const bearerToken = authHeader?.match(/^Bearer\s+(.+)$/i)?.[1];
 
@@ -166,6 +176,7 @@ function extractToken(
     body.api_key ??
     url.searchParams.get("secretToken") ??
     url.searchParams.get("api_key") ??
+    apiKey ??
     bearerToken ??
     undefined
   );
@@ -173,29 +184,19 @@ function extractToken(
   return typeof token === "string" ? token : undefined;
 }
 
+// CLEANED: Checks only the single source of truth table
 async function resolveProfileId(supabaseClient: SupabaseClient, token: string) {
-  const { data: tokenRecord } = await supabaseClient
+  const { data: tokenRecord, error: tokenError } = await supabaseClient
     .from("user_hardware_tokens")
     .select("user_id")
     .eq("hardware_api_token", token)
     .eq("is_active", true)
     .is("revoked_at", null)
-    .single();
-
-    return tokenRecord?.user_id ?? null;
-  }
-
-  const { data: profileRecord, error: profileError } = await supabaseClient
-    .from("profiles")
-    .select("id")
-    .eq("controller_token", token)
     .maybeSingle();
 
-  if (!profileError && profileRecord?.id) {
-    return profileRecord.id as string;
-  }
+  console.log("Token Lookup Result:", { tokenRecord, tokenError });
 
-  return null;
+  return tokenRecord?.user_id ? (tokenRecord.user_id as string) : null;
 }
 
 async function insertCompatibilityLedgerRow(

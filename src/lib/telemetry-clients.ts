@@ -21,7 +21,7 @@ export class TelemetryClientMatrix {
       });
 
       // 1. Authenticate with Full Production App Request Headers
-      const loginRes = await fetch("https://api.vivosun.com/v1/user/login", {
+      const loginRes = await fetch("https://api-usa.vivosun.com/v1/user/login", {
         method: "POST",
         headers: { 
           "Content-Type": "application/json;charset=utf-8", 
@@ -50,7 +50,7 @@ export class TelemetryClientMatrix {
       if (!accessToken) throw new Error("Vivosun Cloud failed to yield an access token asset.");
 
       // 2. Extract Device Telemetry Map
-      const deviceRes = await fetch(`https://api.vivosun.com/v1/device/list?userId=${userId}`, {
+      const deviceRes = await fetch(`https://api-usa.vivosun.com/v1/device/list?userId=${userId}`, {
         method: "GET",
         headers: {
           "Authorization": `Bearer ${accessToken}`,

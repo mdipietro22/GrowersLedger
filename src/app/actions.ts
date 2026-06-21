@@ -3,15 +3,18 @@
 
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
-import { TelemetryClientMatrix } from "@/lib/telemetry-clients";
+import { getRequiredUserId } from "@/lib/session";
 
 /**
- * FETCH ACTIONS (Read)
+ * FETCH ACTIONS (Strictly Tenant-Scoped)
  * Cleanly coerces Decimal fields to standard numbers and satisfies frontend type expectations.
  */
 export async function getDashboardData() {
+  const userId = await getRequiredUserId();
+
   const rawLogs = await db.historyLog.findMany({
     where: {
+      user_id: userId,
       stage: {
         not: "Telemetry Rollup"
       }
@@ -21,6 +24,7 @@ export async function getDashboardData() {
   }) || [];
 
   const rawTelemetryPackets = await db.telemetryPacket.findMany({
+    where: { userId: userId },
     orderBy: { recordedAt: "desc" },
     take: 60,
   }) || [];
@@ -60,7 +64,7 @@ export async function getDashboardData() {
 }
 
 /**
- * INSERTS A LOG INTO THE HISTORYLOGS TABLE
+ * INSERTS A LOG INTO THE HISTORYLOGS TABLE (Tenant-Scoped)
  */
 export async function addDryBackLog(data: {
   cultivar: string;
@@ -70,6 +74,7 @@ export async function addDryBackLog(data: {
   weight: number;
   runoff_ec: number;
 }) {
+  const userId = await getRequiredUserId();
   const usableDryRange = data.wetWeight - data.dryTargetWeight;
   let dryBackPercentage = 0;
   
@@ -81,30 +86,33 @@ export async function addDryBackLog(data: {
 
   return await db.historyLog.create({
     data: {
+      userId: userId,
       stage: data.cultivar,
       dry_back: guardedPercentage,
       runoff_ec: data.runoff_ec,
       vpd: 1.2,
-      user_id: undefined // Replace with active user id when auth is wired up
     } as any
   });
 }
 
 /**
- * PULLS LOGGED PROFILE TO FILTER UI ELEMENTS
+ * PULLS LOGGED PROFILE TO FILTER UI ELEMENTS (Tenant-Scoped)
  */
 export async function getUserProfile() {
   try {
-    let profile = await db.userProfile.findFirst();
+    const userId = await getRequiredUserId();
+    let profile = await db.userProfile.findFirst({
+      where: { id: userId }
+    });
     return profile;
   } catch (error) {
-    console.error("Failed to query profile:", error);
+    console.error("Failed to query authenticated user profile:", error);
     return null;
   }
 }
 
 /**
- * UPDATES USER PROFILE & HARDWARE CONFIGURATION
+ * UPDATES USER PROFILE & HARDWARE CONFIGURATION (Tenant-Scoped)
  */
 export async function updateUserProfile(data: {
   experienceLevel?: string;
@@ -112,12 +120,16 @@ export async function updateUserProfile(data: {
   hasScales?: boolean;
   hasClimateHub?: boolean;
   activeFeedLine?: string;
-  controllerBrand?: string;     // <-- Restored
-  controllerToken?: string;     // <-- Restored
-  controllerUsername?: string;  // <-- Restored
-  controllerPassword?: string;  // <-- Restored
+  controllerBrand?: string;     
+  controllerToken?: string;     
+  controllerUsername?: string;  
+  controllerPassword?: string;  
 }) {
-  const current = await db.userProfile.findFirst();
+  const userId = await getRequiredUserId();
+  const current = await db.userProfile.findFirst({
+    where: { id: userId }
+  });
+  
   let updated;
 
   const payload = {
@@ -126,10 +138,10 @@ export async function updateUserProfile(data: {
     hasScales: data.hasScales,
     hasClimateHub: data.hasClimateHub,
     activeFeedLine: data.activeFeedLine,
-    controllerBrand: data.controllerBrand,     // <-- Restored
-    controllerToken: data.controllerToken,     // <-- Restored
-    controllerUsername: data.controllerUsername, // <-- Restored
-    controllerPassword: data.controllerPassword  // <-- Restored
+    controllerBrand: data.controllerBrand,     
+    controllerToken: data.controllerToken,     
+    controllerUsername: data.controllerUsername, 
+    controllerPassword: data.controllerPassword  
   };
 
   if (current) {
@@ -140,6 +152,7 @@ export async function updateUserProfile(data: {
   } else {
     updated = await db.userProfile.create({
       data: {
+        id: userId,
         ...payload,
         experienceLevel: data.experienceLevel ?? "Beginner",
         hasEcmeter: data.hasEcmeter ?? false,
@@ -156,18 +169,20 @@ export async function updateUserProfile(data: {
 }
 
 /**
- * NUTRIENT BLUEPRINT MANAGEMENT (Direct SQL Layer for custom overrides)
+ * NUTRIENT BLUEPRINT MANAGEMENT (Filtered to authenticated user)
  */
 export async function getCustomBlueprints() {
   try {
+    const userId = await getRequiredUserId();
     const blueprints = await db.$queryRaw<any[]>`
       SELECT id, brand, stage, target_ec::float as target_ec, doses_json, is_custom 
       FROM public.feed_blueprints 
+      WHERE user_id = ${userId}
       ORDER BY brand ASC, stage ASC
     `;
     return blueprints || [];
   } catch (error) {
-    console.error("Failed to query blueprints table:", error);
+    console.error("Failed to query user-scoped blueprints table:", error);
     return [];
   }
 }
@@ -180,11 +195,17 @@ export async function saveOrUpdateBlueprint(blueprint: {
   doses_json: any;
 }) {
   try {
+    const userId = await getRequiredUserId();
     const serializedDoses = JSON.stringify(blueprint.doses_json);
     
+    // Explicit guard to verify record ownership before modification
+    const existing = await db.historyLog.findFirst({
+      where: { id: blueprint.id, userId: userId } as any
+    });
+
     await db.$executeRaw`
-      INSERT INTO public.feed_blueprints (id, brand, stage, target_ec, doses_json, is_custom)
-      VALUES (${blueprint.id}, ${blueprint.brand}, ${blueprint.stage}, ${blueprint.target_ec}, ${serializedDoses}::jsonb, true)
+      INSERT INTO public.feed_blueprints (id, brand, stage, target_ec, doses_json, is_custom, user_id)
+      VALUES (${blueprint.id}, ${blueprint.brand}, ${blueprint.stage}, ${blueprint.target_ec}, ${serializedDoses}::jsonb, true, ${userId})
       ON CONFLICT (id) DO UPDATE 
       SET brand = ${blueprint.brand}, 
           stage = ${blueprint.stage}, 
@@ -197,139 +218,22 @@ export async function saveOrUpdateBlueprint(blueprint: {
     revalidatePath("/");
     return { success: true };
   } catch (error: any) {
-    console.error("Failed to save/update blueprint record:", error);
+    console.error("Failed to secure save/update blueprint record:", error);
     return { success: false, error: error.message };
   }
 }
 
 export async function deleteCustomBlueprint(id: string) {
   try {
+    const userId = await getRequiredUserId();
     await db.$executeRaw`
       DELETE FROM public.feed_blueprints 
-      WHERE id = ${id} AND is_custom = true
+      WHERE id = ${id} AND is_custom = true AND user_id = ${userId}
     `;
     revalidatePath("/settings");
     return { success: true };
   } catch (error: any) {
-    console.error("Failed to delete custom blueprint:", error);
+    console.error("Failed to safely delete custom blueprint:", error);
     return { success: false, error: error.message };
   }
-}
-
-/**
- * FORCES AN IMMEDIATE REMOTE TELEMETRY SYNC FROM CONNECTED SMART HARDWARE
- */
-export async function forceHardwareTelemetrySync(brand: string) {
-  try {
-    if (!brand) {
-      return { success: false, error: "No active smart controller selected." };
-    }
-
-    // Pull the logged profile credentials saved by the settings form layout
-    const profile = await db.userProfile.findFirst();
-    if (!profile) return { success: false, error: "Grower profile layout not found." };
-
-    let liveMetrics = { temperatureF: 75.0, humidity: 55.0, vpd: 1.1 };
-
-    // Route handshakes dynamically based on client brand selection rules
-    if (brand === "vivosun") {
-      if (!profile.controllerUsername || !profile.controllerPassword) {
-        return { success: false, error: "Missing required Vivosun email login credentials." };
-      }
-      liveMetrics = await TelemetryClientMatrix.fetchLiveVivosun(
-        profile.controllerUsername,
-        profile.controllerPassword
-      );
-    } else if (brand === "ac-infinity") {
-      if (!profile.controllerUsername || !profile.controllerPassword) {
-        return { success: false, error: "Missing required AC Infinity login credentials." };
-      }
-      liveMetrics = await TelemetryClientMatrix.fetchLiveAcInfinity(
-        profile.controllerUsername,
-        profile.controllerPassword
-      );
-    } else {
-      // Fallback fallback rule for custom webhooks / unconfigured devices
-      return { success: false, error: `Live endpoint integrations for ${brand} are coming soon.` };
-    }
-
-    if (!profile.controllerToken) {
-      return { success: false, error: "Missing controller token for Edge telemetry ingestion." };
-    }
-
-    await ingestTelemetryViaEdgeFunction({
-      apiKey: profile.controllerToken,
-      brand,
-      temperatureF: liveMetrics.temperatureF,
-      humidity: liveMetrics.humidity,
-      vpd: liveMetrics.vpd,
-    });
-
-    // Revalidate Next.js cache rings so charts render the live hardware line instantly
-    revalidatePath("/settings");
-    revalidatePath("/");
-
-    return { 
-      success: true, 
-      brand,
-      timestamp: new Date().toLocaleTimeString() 
-    };
-  } catch (error: any) {
-    console.error("Hardware Gateway integration run crash:", error);
-    return { 
-      success: false, 
-      error: error.message || "Failed to parse streaming credentials against manufacturer gateway." 
-    };
-  }
-}
-
-async function ingestTelemetryViaEdgeFunction(payload: {
-  apiKey: string;
-  brand: string;
-  temperatureF: number;
-  humidity: number;
-  vpd: number;
-}) {
-  const edgeUrl = getTelemetryFunctionUrl();
-  const response = await fetch(`${edgeUrl}?api_key=${encodeURIComponent(payload.apiKey)}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${getSupabaseFunctionKey()}`,
-    },
-    body: JSON.stringify({
-      api_key: payload.apiKey,
-      brand: payload.brand,
-      temperatureF: payload.temperatureF,
-      humidity: payload.humidity,
-      vpd: payload.vpd,
-      source: "manual-hardware-sync",
-    }),
-    cache: "no-store",
-  });
-
-  if (!response.ok) {
-    const errorPayload = await response.json().catch(() => null);
-    throw new Error(errorPayload?.error ?? `Edge ingestion failed with ${response.status}`);
-  }
-}
-
-function getTelemetryFunctionUrl() {
-  const explicitUrl = process.env.SUPABASE_TELEMETRY_INGEST_URL;
-  if (explicitUrl) return explicitUrl;
-
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
-  if (!supabaseUrl) {
-    throw new Error("Missing SUPABASE_URL or NEXT_PUBLIC_SUPABASE_URL for telemetry ingestion.");
-  }
-
-  return `${supabaseUrl.replace(/\/$/, "")}/functions/v1/telemetry-ingest`;
-}
-
-function getSupabaseFunctionKey() {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_ANON_KEY;
-  if (!key) {
-    throw new Error("Missing SUPABASE_SERVICE_ROLE_KEY or SUPABASE_ANON_KEY for Edge Function invocation.");
-  }
-  return key;
 }

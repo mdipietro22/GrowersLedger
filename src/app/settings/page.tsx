@@ -1,3 +1,5 @@
+//src/app/settings/page.tsx
+
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
@@ -30,6 +32,12 @@ import {
   updateUserProfile,
   forceHardwareTelemetrySync
 } from "@/app/actions";
+import { validateHardwareCredentials } from "@/app/actions";
+import { createClient } from "@supabase/supabase-js";
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+);
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState("hardware");
@@ -45,6 +53,7 @@ export default function SettingsPage() {
   const [controllerToken, setControllerToken] = useState("");
   const [controllerUsername, setControllerUsername] = useState("");
   const [controllerPassword, setControllerPassword] = useState("");
+  const [syncErrorMessage, setSyncErrorMessage] = useState<string | null>(null);
 
   // 🌍 COMPREHENSIVE CONSUMER & COMMERCIAL HARDWARE ECOSYSTEMS
   const hardwareBrands = [
@@ -72,6 +81,8 @@ export default function SettingsPage() {
         setControllerToken(profile.controllerToken || "");
         setControllerUsername(profile.controllerUsername || "");
         setControllerPassword(profile.controllerPassword || "");
+
+        setSyncErrorMessage((profile as any).sync_error_message || null);
       }
     } catch (err) {
       console.error("Failed to sync profile configuration maps:", err);
@@ -90,37 +101,74 @@ export default function SettingsPage() {
     await updateUserProfile({ activeFeedLine: id });
   }
 
-// --- HARDWARE WRITE ACTION CONTROLLER ---
-async function handleSaveHardwareSettings(e: React.FormEvent) {
-  e.preventDefault();
-  setSavingHardware(true);
-  try {
-    const isBrandMapped = controllerBrand.trim() !== "";
+  async function handleSaveHardwareSettings(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingHardware(true);
     
-    await updateUserProfile({
-      hasClimateHub: isBrandMapped,
-      controllerBrand: isBrandMapped ? controllerBrand : "",
-      controllerToken: isBrandMapped ? controllerToken : "",
-      controllerUsername: isBrandMapped ? controllerUsername : "",
-      controllerPassword: isBrandMapped ? controllerPassword : ""
-    });
-    
-    // Force state variables to match saved data exactly
-    setHasClimateHub(isBrandMapped);
-    
-    if (isBrandMapped) {
-      alert(`Success! Handshake rule established for ${hardwareBrands.find(b => b.id === controllerBrand)?.name}.`);
-    } else {
-      alert("Hardware integration cleared successfully.");
-    }
-    
-    await loadProfileAndBlueprints();
-  } catch (err) {
-    console.error("Failed to save remote device tokens:", err);
-    alert("Could not update telemetry connection rules.");
-  } finally {
-    setSavingHardware(false);
-  }
+    try {
+      // 1. Authenticate the active user session directly via Supabase Auth
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("No active session initialized.");
+  
+      const isBrandMapped = controllerBrand.trim() !== "";
+      
+      if (isBrandMapped) {
+        // Package up the current inputs
+        let targetCredentials: Record<string, string> = {};
+        if (selectedBrandConfig?.authType === "token") {
+          targetCredentials = { hardware_api_token: controllerToken.trim() };
+        } else {
+          targetCredentials = {
+            username: controllerUsername.trim(),
+            password: controllerPassword.trim()
+          };
+        }
+
+      // We ping the brand API immediately to verify the inputs are pristine
+      const validation = await validateHardwareCredentials(controllerBrand, targetCredentials);
+      
+      if (!validation.success) {
+        // Halt execution and alert the user without saving garbage data to your DB
+        alert(`❌ Authentication Failed: ${validation.error}`);
+        setSavingHardware(false);
+        return; 
+      }
+
+// If validation succeeds, proceed with saving to user_hardware_connections
+const { error: upsertError } = await supabase
+.from('user_hardware_connections')
+.upsert({
+  user_id: user.id,
+  provider_id: controllerBrand,
+  credentials: targetCredentials,
+  is_active: true,
+  updated_at: new Date().toISOString()
+}, {
+  onConflict: 'user_id,provider_id'
+});
+
+if (upsertError) throw upsertError;
+} else {
+await supabase
+.from('user_hardware_connections')
+.update({ is_active: false })
+.eq('user_id', user.id);
+}
+      
+await updateUserProfile({
+  hasClimateHub: isBrandMapped,
+  controllerBrand: isBrandMapped ? controllerBrand : "",
+});
+
+setHasClimateHub(isBrandMapped);
+alert(`⚡ Connection verified and active! Your ${selectedBrandConfig?.name} integration is completely operational.`);
+await loadProfileAndBlueprints();
+} catch (err: any) {
+console.error(err);
+alert(`System error: ${err.message}`);
+} finally {
+setSavingHardware(false);
+}
 }
 
 // --- MANUAL TELEMETRY PULL FUNCTION ---
@@ -309,7 +357,12 @@ async function handleManualHardwarePull() {
              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-100/60 dark:bg-emerald-950/40 px-2.5 py-1.5 rounded-full border border-emerald-200/40 shrink-0">
                <span className="size-2 rounded-full bg-emerald-500 animate-ping" />
                Connected
-             </span>
+             {syncErrorMessage && (
+              <p className="text-xs text-red-500 font-medium mt-1">
+                ⚠️ Syncing halted: Your provider API rejected your login. Please update your connection keys.
+              </p>
+              )}             
+              </span>
            </>
          )}
        </div>
